@@ -27,10 +27,12 @@ async def main() -> None:
     )
 
     prompt = (
-        "Tuesday 2pm: We have $50,000 in emergency Main Street relief funds for "
-        "Central Market. Evaluate today's sample applicant queue, trace the top "
-        "finalist's supply cascade so you can show real multi-hop paths, run the "
-        "corridor equity audit, and write the Friday Grant Memo."
+        "Tuesday 2pm: We have $50,000 in emergency Main Street micro-grant funds and "
+        "10 applicants on my desk. Evaluate today's sample applicant queue for whichever "
+        "corridor is currently loaded, show the actual 1-hop and 2-hop supply paths for "
+        "our top recommendations, verify raw SBA 7(a) loan records via BigQuery MCP, "
+        "explain which high-centrality hubs we should NOT fund, run the corridor equity "
+        "audit, and draft the Friday Grant Memo."
     )
     print(f"USER: {prompt}\n" + "=" * 72)
 

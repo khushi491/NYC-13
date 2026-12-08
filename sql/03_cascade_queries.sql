@@ -1,11 +1,17 @@
--- Step 3: Multi-Hop GQL Cascade Query (Main Street Relief Track)
+-- Step 3: Multi-Hop GQL Cascade Queries (Main Street Relief + Anchor Closure)
 --
--- Depth rule: Default 1..2 hops. At 3 hops on Central Market, cascades saturate (reaching ~200 of 230
+-- Depth rule: Default 1..2 hops. At 3 hops on Central Market, cascades saturate (reaching ~200 of 233
 -- businesses) and attenuate to negligible input shares (e.g. 0.02^3 = 0.000008).
 -- Weighting: Multiplicative exposure = EXP(SUM(LN(intensity))) models shock attenuation down the chain;
 --            min_link_intensity captures the weakest link / bottleneck.
--- Replace '136' (Merchant Roots) with any business_id (e.g., '24' Cumaica Coffee, '16' Sour Flour).
+-- Live Central Market sample IDs:
+--   '1051477-01-161' = Cumaica Coffee (sole NAICS 3119, 149 exposed)
+--   '0375063-01-001' = Speed Queen Coin Laundry Inc (NAICS 8123, 32 exposed)
+--   '1344229-10-231' = Merchant Roots (NAICS 7225, 13 exposed — 5..25 sweet spot)
 
+-- ---------------------------------------------------------------------------
+-- 3A. Forward Supply Cascade (1..2 hops) for a single applicant
+-- ---------------------------------------------------------------------------
 WITH raw_paths AS (
   SELECT
     seed_id,
@@ -22,7 +28,7 @@ WITH raw_paths AS (
     (SELECT SUM(m) FROM UNNEST(path_metres) AS m) AS total_metres
   FROM GRAPH_TABLE(
     a4i_econ.LocalEconomy
-    MATCH p = ANY SHORTEST (seed:Business WHERE seed.business_id = '136')
+    MATCH p = ANY SHORTEST (seed:Business WHERE seed.business_id = '1051477-01-161')
               -[e:Supplies]->{1,2}(exposed:Business)
     WHERE seed.business_id != exposed.business_id
     RETURN
@@ -56,8 +62,42 @@ SELECT
   COALESCE(ls.sba_total_approval, 0) AS exposed_sba_approval_usd,
   COALESCE(ls.any_charged_off, FALSE) AS exposed_sba_charged_off
 FROM raw_paths rp
-LEFT JOIN `qwiklabs-gcp-00-e1b96ca01f80.a4i_econ.business_tracts` bt
+LEFT JOIN `qwiklabs-gcp-00-e1b96ca01f80.a4i_econ.business_tracts_live` bt
   ON rp.exposed_id = bt.business_id
 LEFT JOIN loan_summary ls
   ON rp.exposed_id = ls.business_id
 ORDER BY rp.hops ASC, rp.multiplicative_exposure DESC;
+
+-- ---------------------------------------------------------------------------
+-- 3B. Notebook Section 13 GQL NEXT + FILTER pattern (5..25 exposed sweet spot)
+-- ---------------------------------------------------------------------------
+-- GRAPH a4i_econ.LocalEconomy
+-- MATCH (seed:Business)-[:Supplies]->{1,2}(exposed:Business)
+-- WHERE seed.business_id != exposed.business_id
+-- RETURN seed.business_id AS business_id, seed.name AS business, seed.naics4 AS industry,
+--        COUNT(DISTINCT exposed.business_id) AS exposed_2hop
+-- NEXT
+-- FILTER exposed_2hop >= 5 AND exposed_2hop <= 25
+-- RETURN business_id, business, industry, exposed_2hop
+-- ORDER BY exposed_2hop DESC;
+
+-- ---------------------------------------------------------------------------
+-- 3C. Anchor-Closure Cascade: Forward DrawsFootfall -> Backward Supplies
+--     Traces how an employer block closing hits nearby shops AND propagates
+--     backward (<-[:Supplies]-) to upstream suppliers that never sat near the block.
+-- ---------------------------------------------------------------------------
+-- SELECT *
+-- FROM GRAPH_TABLE(
+--   a4i_econ.LocalEconomy
+--   MATCH (emp:Employer)-[f:DrawsFootfall]->(shop:Business)<-[s:Supplies]-(supplier:Business)
+--   RETURN
+--     emp.block_id AS employer_block_id,
+--     emp.jobs AS employer_block_jobs,
+--     shop.name AS footfall_exposed_shop,
+--     f.worker_share AS shop_worker_share,
+--     supplier.name AS upstream_exposed_supplier,
+--     supplier.legal_name AS supplier_legal_name,
+--     s.intensity AS supply_intensity
+-- )
+-- ORDER BY employer_block_jobs DESC, shop_worker_share DESC
+-- LIMIT 25;
