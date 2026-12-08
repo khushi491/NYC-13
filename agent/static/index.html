@@ -320,16 +320,16 @@
       <div class="brand-mark">MS</div>
       <div>
         <h1>Main Street Relief Grant Advisor</h1>
-        <div class="brand-sub">SF OEWD Decision Workbench · BigQuery Property Graph + Gemini 4 Neon</div>
+        <div class="brand-sub">SF OEWD Decision Workbench · BigQuery Property Graph + Gemini 3.6 Flash</div>
       </div>
     </div>
     <div class="top-actions">
       <span class="pill pill-blue mono" id="corridor-pill">Loading corridor…</span>
-      <span class="pill mono" id="model-pill">gemini-4-neon</span>
+      <span class="pill mono" id="model-pill">gemini-3.6-flash</span>
       <button class="btn" id="open-queue-btn">Edit Queue &amp; Budget (<span id="selected-count">0</span>)</button>
       <button class="btn" id="theme-toggle">Dark Mode</button>
       <button class="btn" onclick="window.print()">Print / PDF Memo</button>
-      <button class="btn btn-primary" id="open-chat-btn">Ask Gemini 4 Neon</button>
+      <button class="btn btn-primary" id="open-chat-btn">Ask Gemini Advisor</button>
     </div>
   </header>
 
@@ -575,12 +575,12 @@
     </div>
   </aside>
 
-  <!-- Right Slide-Over Drawer: Streaming Gemini 4 Neon ADK Chat -->
-  <aside class="drawer drawer-right" id="chat-drawer" aria-label="Gemini 4 Neon ADK Advisor">
+  <!-- Right Slide-Over Drawer: Streaming Gemini 3.6 Flash ADK Chat -->
+  <aside class="drawer drawer-right" id="chat-drawer" aria-label="Gemini 3.6 Flash ADK Advisor">
     <div class="drawer-header">
       <div>
-        <div style="font-weight:700; font-size:0.95rem;">Gemini 4 Neon ADK Advisor</div>
-        <div style="font-size:0.74rem; color:var(--muted);">Streaming ADK Agent · Context-Aware + Live GQL &amp; BigQuery MCP</div>
+        <div style="font-weight:700; font-size:0.95rem;">Gemini 3.6 Flash ADK Advisor</div>
+        <div style="font-size:0.74rem; color:var(--muted);">Fast Streaming ADK Agent · Context-Aware + Live GQL &amp; BigQuery MCP</div>
       </div>
       <button class="btn" id="close-chat-btn">Close</button>
     </div>
@@ -1116,7 +1116,7 @@
 
       const agentDiv = document.createElement("div");
       agentDiv.className = "msg msg-agent";
-      agentDiv.innerHTML = `<div class="tool-trace"></div><div class="reply-body"><div style="display:flex; align-items:center; gap:0.5rem;"><div class="spinner"></div><span>Thinking with Gemini 4 Neon…</span></div></div>`;
+      agentDiv.innerHTML = `<div class="tool-trace"></div><div class="reply-body"><div style="display:flex; align-items:center; gap:0.5rem;"><div class="spinner"></div><span>Thinking with Gemini 3.6 Flash…</span></div></div>`;
       box.appendChild(agentDiv);
       box.scrollTop = box.scrollHeight;
 
@@ -1125,6 +1125,28 @@
       $("chat-send-btn").disabled = true;
 
       let replyText = "";
+      const handleLine = (rawLine) => {
+        const line = rawLine.trim();
+        if (!line.startsWith("data:")) return;
+        const jsonStr = line.slice(5).trim();
+        if (!jsonStr) return;
+        const evt = JSON.parse(jsonStr);
+        if (evt.type === "session") {
+          STATE.sessionId = evt.session_id;
+        } else if (evt.type === "tool_call") {
+          const cls = evt.name.startsWith("bq_mcp") ? "pill-green" : "pill-blue";
+          traceEl.insertAdjacentHTML("beforeend", `<span class="pill ${cls} mono" style="font-size:0.68rem;">${esc(evt.name)}</span>`);
+          box.scrollTop = box.scrollHeight;
+        } else if (evt.type === "text") {
+          if (evt.final) replyText = evt.text;
+          else replyText += evt.text;
+          bodyEl.innerHTML = fmtMd(replyText);
+          box.scrollTop = box.scrollHeight;
+        } else if (evt.type === "error") {
+          bodyEl.innerHTML = `<span style="color:var(--red);">Error: ${esc(evt.error)}</span>`;
+        }
+      };
+
       try {
         const res = await fetch("/api/chat/stream", {
           method: "POST",
@@ -1138,30 +1160,28 @@
         let buffer = "";
         while (true) {
           const { value, done } = await reader.read();
+          if (value) buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/);
+          buffer = done ? "" : (lines.pop() || "");
+          for (const line of lines) handleLine(line);
           if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const frames = buffer.split("\n\n");
-          buffer = frames.pop() || "";
-          for (const frame of frames) {
-            if (!frame.startsWith("data: ")) continue;
-            const evt = JSON.parse(frame.slice(6));
-            if (evt.type === "session") {
-              STATE.sessionId = evt.session_id;
-            } else if (evt.type === "tool_call") {
-              const cls = evt.name.startsWith("bq_mcp") ? "pill-green" : "pill-blue";
-              traceEl.insertAdjacentHTML("beforeend", `<span class="pill ${cls} mono" style="font-size:0.68rem;">${esc(evt.name)}</span>`);
-              box.scrollTop = box.scrollHeight;
-            } else if (evt.type === "text") {
-              if (evt.final) replyText = evt.text;
-              else replyText += evt.text;
-              bodyEl.innerHTML = fmtMd(replyText);
-              box.scrollTop = box.scrollHeight;
-            } else if (evt.type === "error") {
-              bodyEl.innerHTML = `<span style="color:var(--red);">Error: ${esc(evt.error)}</span>`;
-            }
+        }
+        if (buffer.trim()) handleLine(buffer);
+
+        if (!replyText) {
+          const fb = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text, session_id: STATE.sessionId, context: compactUiContext() }),
+          });
+          if (fb.ok) {
+            const fbData = await fb.json();
+            STATE.sessionId = fbData.session_id;
+            replyText = fbData.reply || "";
+            if (replyText) bodyEl.innerHTML = fmtMd(replyText);
           }
         }
-        if (!replyText) bodyEl.textContent = "Completed.";
+        if (!replyText) bodyEl.textContent = "No response text returned. Please retry.";
       } catch (err) {
         bodyEl.innerHTML = `<span style="color:var(--red);">Error: ${esc(err.message)}</span>`;
       } finally {

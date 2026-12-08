@@ -12,7 +12,7 @@ REGION="${CLOUD_RUN_REGION:-us-central1}"
 VERTEX_LOCATION="${GOOGLE_CLOUD_LOCATION:-global}"
 SERVICE_NAME="${SERVICE_NAME:-main-street-relief-advisor}"
 BQ_DATASET="${BQ_DATASET:-a4i_econ}"
-MODEL_NAME="${MODEL_NAME:-gemini-4-neon}"
+MODEL_NAME="${MODEL_NAME:-gemini-3.6-flash}"
 
 cd "$(dirname "$0")"
 
