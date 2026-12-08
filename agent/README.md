@@ -23,20 +23,21 @@ An ADK agent for **Challenge 3—Community Economic Resilience & Micro-Grants (M
 2. **Census-tract vintage fix (`sql/02_create_property_graph.sql`)**: `us_census_tracts_national` uses 2010 tract boundaries, whereas ACS 2020 split 4 dense Central Market/Tenderloin tracts. Spatial joining (`ST_CONTAINS`) scoped to SF County (`state_fips_code='06' AND county_fips_code='075'`) against ACS 2019 5-year estimates restores **100% coverage** in `a4i_econ.business_tracts_live`.
 3. **Depth rule & deterministic weighting**: Defaults to `{1,2}` hops because `{1,3}` saturates dense corridors with negligible attenuated input shares, and selects the strongest shortest path per `(seed, exposed)` pair deterministically.
 
-## Run Locally (`adk web`)
+## Run Locally (Grant Officer Web UI + Live ADK Agent)
 
 ```bash
 cd agent
-.venv/bin/adk web --port 8080 .
+.venv/bin/uvicorn server:app --host 0.0.0.0 --port 8080 --reload
 ```
 
-Then open `http://localhost:8080` and try:
-> *"We have $50,000 in emergency Main Street micro-grant funds and 10 applicants on my desk. Evaluate today's sample applicant queue, verify raw SBA records via BigQuery MCP, show the actual 1-hop and 2-hop supply paths for our top recommendations, explain which hubs we should NOT fund, run the corridor equity audit, and draft the Friday Grant Memo."*
+Then open `http://localhost:8080` to use the **Executive Grant Officer Dashboard & Printable Friday Grant Memo** (with interactive 1-hop/2-hop SVG cascade graph, applicant queue controls, 100%-summing equity audit, and the live **Gemini 4 Neon ADK Advisor** chat drawer).
+
+*(Developer `adk web` mode remains available via `.venv/bin/adk web --port 8080 .`.)*
 
 ## Live Shareable Deployment (Cloud Run)
 
-- **Live Web UI URL**: https://main-street-relief-advisor-510970773296.us-central1.run.app (select `main_street_advisor` in the top-left dropdown; configured with `--min-instances=1` to avoid demo cold starts).
-- **Corridor-agnostic**: Automatically adapts to whichever SF corridor is currently loaded in `a4i_econ` (Central Market, North Beach, Chinatown, Mission Street, etc.) via `a4i_econ.LocalEconomy` and the live view `a4i_econ.business_tracts_live`.
+- **Live Grant Officer UI URL**: https://main-street-relief-advisor-510970773296.us-central1.run.app (configured with `--min-instances=1` to avoid demo cold starts).
+- **Active Corridor**: **Mission Street, San Francisco** (174 real businesses, 20 census tracts, 8 SBA 7(a) loans, 35 two-hop suppliers) — and remains 100% corridor-agnostic for any SF corridor loaded in `a4i_econ`.
 
 ## Deploy to Cloud Run
 

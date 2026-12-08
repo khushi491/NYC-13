@@ -34,7 +34,7 @@ _BQ_CLIENT: bigquery.Client | None = None
 _ENTERPRISE_NAME_PATTERNS = re.compile(
     r"\b(waymo|arista networks|wpengine|block inc|convergeone|tray\.io|moesif|"
     r"15five|celo|honeycomb|ossium health|tradespace|industrious|"
-    r"aeg live|anschutz|live nation|broadway san francisco|compass group|"
+    r"ds waters|primo|aeg live|anschutz|live nation|broadway san francisco|compass group|"
     r"t-mobile|verizon|at&t|starbucks|walgreens|cvs|mcdonald|chipotle|"
     r"subway|7-eleven|wells fargo|bank of america|jpmorgan|chase|"
     r"impark|propark|pro park|laz parking|united sf parking|parking management|"
@@ -86,35 +86,66 @@ def _active_corridor_meta() -> dict[str, Any]:
 
 
 def _corridor_duplicate_summary() -> dict[str, Any]:
-    """Detect duplicate business registrations in the active corridor (Notebook §11)."""
+    """Detect duplicate business registrations (same name OR same legal_name+address, Notebook §11)."""
     sql = f"""
-    SELECT
-      LOWER(REGEXP_REPLACE(name, r'[^a-zA-Z0-9 ]', '')) AS norm_name,
-      ANY_VALUE(name) AS sample_name,
-      ANY_VALUE(legal_name) AS sample_legal_name,
-      COUNT(*) AS registration_count
-    FROM `{PROJECT_ID}.{DATASET}.businesses`
-    GROUP BY norm_name
-    HAVING COUNT(*) > 1
+    WITH by_name AS (
+      SELECT
+        LOWER(REGEXP_REPLACE(name, r'[^a-zA-Z0-9 ]', '')) AS grp_key,
+        ANY_VALUE(name) AS sample_name,
+        COUNT(*) AS registration_count,
+        'same_name' AS match_type
+      FROM `{PROJECT_ID}.{DATASET}.businesses`
+      GROUP BY grp_key
+      HAVING COUNT(*) > 1
+    ),
+    by_legal_addr AS (
+      SELECT
+        CONCAT(
+          LOWER(REGEXP_REPLACE(COALESCE(legal_name, ''), r'[^a-zA-Z0-9 ]', '')),
+          '|',
+          LOWER(REGEXP_REPLACE(COALESCE(address, ''), r'[^a-zA-Z0-9 ]', ''))
+        ) AS grp_key,
+        STRING_AGG(DISTINCT name, ' / ' LIMIT 3) AS sample_name,
+        COUNT(*) AS registration_count,
+        'same_legal_and_address' AS match_type
+      FROM `{PROJECT_ID}.{DATASET}.businesses`
+      WHERE COALESCE(legal_name, '') != '' AND COALESCE(address, '') != ''
+      GROUP BY grp_key
+      HAVING COUNT(*) > 1
+    )
+    SELECT * FROM by_name
+    UNION ALL
+    SELECT * FROM by_legal_addr
     ORDER BY registration_count DESC, sample_name ASC
     """
     rows = [dict(r) for r in _client().query(sql).result()]
-    extra_rows = sum(int(r["registration_count"]) - 1 for r in rows)
-    examples = [
-        f"{r['sample_name']} ({int(r['registration_count'])} registrations)"
-        for r in rows[:5]
-    ]
+    name_rows = [r for r in rows if r["match_type"] == "same_name"]
+    legal_rows = [r for r in rows if r["match_type"] == "same_legal_and_address"]
+    extra_rows = sum(int(r["registration_count"]) - 1 for r in name_rows)
+    legal_extra = sum(int(r["registration_count"]) - 1 for r in legal_rows)
+    seen_ex: set[str] = set()
+    examples: list[str] = []
+    for r in legal_rows + name_rows:
+        label = f"{r['sample_name']} ({int(r['registration_count'])} registrations)"
+        if label not in seen_ex:
+            seen_ex.add(label)
+            examples.append(label)
+        if len(examples) >= 5:
+            break
     return {
-        "duplicate_name_groups": len(rows),
+        "duplicate_name_groups": len(name_rows),
         "extra_duplicate_rows": extra_rows,
+        "duplicate_legal_entity_groups": len(legal_rows),
+        "extra_legal_entity_rows": legal_extra,
         "examples": examples,
         "note": (
-            f"Registry hygiene (Notebook §11): {len(rows)} business names appear multiple times "
-            f"({extra_rows} extra rows, e.g. {', '.join(examples)}). We preserve raw city records "
+            f"Registry hygiene (Notebook §11): {len(name_rows)} duplicate business-name groups "
+            f"({extra_rows} extra rows) and {len(legal_rows)} same-entity/same-address groups "
+            f"({legal_extra} extra rows, e.g. {', '.join(examples)}). We preserve raw city records "
             "without destructive merging and deduplicate downstream counts by business name when "
             "reporting cascade totals so duplicate registrations do not inflate impact."
-            if rows
-            else "Registry hygiene: 0 duplicate normalized business names detected in the active corridor."
+            if (name_rows or legal_rows)
+            else "Registry hygiene: 0 duplicate normalized business names or same-address entities detected."
         ),
     }
 
@@ -1183,9 +1214,16 @@ def evaluate_applicant_queue(
         best_cand = None
         best_marginal_score = -1.0
         best_new_exposed = 0
+        has_any_new_candidate = any(
+            len(exposed_sets[c["business_id"]] - already_protected) > 0
+            for c in candidates_pool
+        )
         for cand in candidates_pool:
             bid = cand["business_id"]
             cand_set = exposed_sets[bid]
+            new_cnt = len(cand_set - already_protected)
+            if has_any_new_candidate and new_cnt == 0:
+                continue
             # Check Jaccard overlap against any already-selected grantee
             max_jacc = 0.0
             for fs in funded_sets:
@@ -1208,7 +1246,6 @@ def evaluate_applicant_queue(
                 * cand["sba_fragility_multiplier"]
                 * cand["assumed_survival_lift_per_10k"]
             )
-            new_cnt = len(cand_set - already_protected)
             if marginal_score > best_marginal_score:
                 best_marginal_score = marginal_score
                 best_cand = cand
@@ -1546,11 +1583,18 @@ def get_sample_applicant_queue() -> dict[str, Any]:
     all_rows = [dict(r) for r in _client().query(sql).result()]
     chosen: list[dict[str, Any]] = []
     chosen_ids: set[str] = set()
+    chosen_legal_names: set[str] = set()
 
-    def _add(row: dict[str, Any]) -> None:
-        if row["business_id"] not in chosen_ids and len(chosen) < 10:
-            chosen.append(row)
-            chosen_ids.add(row["business_id"])
+    def _add(row: dict[str, Any], allow_dup_legal: bool = False) -> None:
+        legal_key = _norm_biz_name(row.get("legal_name") or row.get("name") or "")
+        if row["business_id"] in chosen_ids or len(chosen) >= 10:
+            return
+        if not allow_dup_legal and legal_key and legal_key in chosen_legal_names:
+            return
+        chosen.append(row)
+        chosen_ids.add(row["business_id"])
+        if legal_key:
+            chosen_legal_names.add(legal_key)
 
     # 1. Top 2 independent high-cascade suppliers
     indep_high = [
