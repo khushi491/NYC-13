@@ -1,3 +1,6 @@
+> **Team Solution & Live Deployment:** See [**SOLUTION.md**](SOLUTION.md) for how we tackled Challenge 3 (architecture, tech stack, and live **Mission Street** results), and [**agent/README.md**](agent/README.md) for the step-by-step Cloud Run deployment guide.  
+> **Live Grant Officer Web UI:** https://main-street-relief-advisor-510970773296.us-central1.run.app
+
 # Challenge 3—Community Economic Resilience & Micro-Grants
 
 **Agents for Impact 2026**
