@@ -19,11 +19,14 @@ credentials.json
 .DS_Store
 Thumbs.db
 
-# Local data pulls. The two BEA files are DELIBERATE exceptions - they are the
-# pinned coefficient table the notebook depends on, and the concordance used to
-# build it, so the mapping can be audited rather than taken on trust.
+# Local data pulls. The BEA files and NYC-13 enrichment CSVs are DELIBERATE
+# exceptions - pinned public-domain reference tables that the notebook and
+# headless loader depend on, committed so every mapping is auditable.
 data/*.parquet
 data/*.csv.gz
 data/*.csv
 !data/bea_direct_requirements.csv
 !data/bea_naics_concordance.csv
+!data/sf_cbp_naics.csv
+!data/sf_business_ages.csv
+!data/sf_corridor_industry_churn.csv
