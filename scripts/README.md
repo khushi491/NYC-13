@@ -47,3 +47,36 @@ the direct effect; the graph supplies the indirect one.
 It prints the ten strongest industry relationships at the end. **Read them.** If they do not look
 economically sensible, the BEA-to-NAICS concordance mapped wrong and the file should not be
 committed.
+
+---
+
+## NYC-13 Enrichment Scripts
+
+### `fetch_cbp.py`
+
+Downloads the US Census Bureau County Business Patterns (CBP 2023) county bulk ZIP (no API key
+required), filters to San Francisco County (`06/075`), converts `PAYANN`/`ap` from thousands to
+plain USD, and writes `data/sf_cbp_naics.csv`.
+
+```bash
+python3 scripts/fetch_cbp.py
+```
+
+### `fetch_sf_lifecycle.py`
+
+Pulls active and historically closed registrations (`dba_start_date`, `location_start_date`,
+`dba_end_date`, `location_end_date`) from the SF Registered Business Locations API (PDDL) to write
+`data/sf_business_ages.csv` and `data/sf_corridor_industry_churn.csv`.
+
+```bash
+python3 scripts/fetch_sf_lifecycle.py --all-corridors
+```
+
+### `load_enrichment.sh`
+
+Loads `sf_cbp_benchmarks`, `business_ages`, and `corridor_industry_churn` into BigQuery (`a4i_econ`)
+and creates the `a4i_econ.businesses_enriched` view. Run in Cloud Shell after `bash scripts/load.sh`:
+
+```bash
+bash scripts/load_enrichment.sh
+```
