@@ -4,7 +4,7 @@ An ADK agent for **Challenge 3—Community Economic Resilience & Micro-Grants (M
 
 ## Architecture
 
-- **ADK Agent (`main_street_advisor/agent.py`)**: Powered by Gemini (`gemini-2.5-flash` on Vertex AI, configurable via `MODEL_NAME`).
+- **ADK Agent (`main_street_advisor/agent.py`)**: Powered by Gemini (`gemini-4-neon` on Vertex AI `global` endpoint, configurable via `MODEL_NAME`).
 - **BigQuery Property Graph (`a4i_econ.LocalEconomy`)**: Genuine multi-hop GQL traversals for BOTH:
   - Forward supply cascades (`MATCH p = (seed:Business)-[e:Supplies]->{1,2}(exposed:Business)`) with deterministic strongest-shortest-path multiplicative & weakest-link weighting, AND
   - Anchor-closure footfall + backward supply cascades (`MATCH (emp:Employer)-[f:DrawsFootfall]->(shop:Business)<-[s:Supplies]-(supplier:Business)`).

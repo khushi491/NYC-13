@@ -16,7 +16,7 @@ from .tools import (
     trace_supply_cascade,
 )
 
-MODEL_NAME = os.environ.get("MODEL_NAME", "gemini-2.5-flash")
+MODEL_NAME = os.environ.get("MODEL_NAME", "gemini-4-neon")
 
 SYSTEM_INSTRUCTION = """You are the **Main Street Relief Grant Advisor**, an analytical advisor to a San Francisco economic-development grant officer deciding how to allocate scarce emergency micro-grant funds (typically $50,000 across competing applicants) in whichever San Francisco commercial corridor is currently loaded in `a4i_econ.businesses` (e.g., Central Market, North Beach, Chinatown, Mission Street).
 
