@@ -663,6 +663,38 @@ class TestTraceSupplyCascade(unittest.TestCase):
         )
         self.assertIsNone(res["supplier_irreplaceability"]["sole_supplier_caveat"])
 
+    def test_irreplaceability_floor_and_charged_off_alert_in_trace_supply_cascade(self) -> None:
+        def router(sql: str, _cfg: Any) -> list[dict[str, Any]]:
+            if "ANY_VALUE(b.corridor)" in sql:
+                return [{"corridor": "Central Market", "total_businesses": 233, "avg_poverty_pct": 22.0}]
+            if "GRAPH_TABLE(" in sql:
+                return []
+            prof = self._sample_profile(peers=25, name="Large Category Restaurant")
+            prof["sba_loans"] = [
+                {
+                    "bank_name": "Default Bank",
+                    "gross_approval": 150000.0,
+                    "approval_date": "2020-04-15",
+                    "loan_status": "CHG OFF",
+                    "charged_off": True,
+                }
+            ]
+            return [prof]
+
+        client = _RoutingBigQueryClient(router)
+        with patch.object(tools, "_client", return_value=client):
+            res = tools.trace_supply_cascade("B_RESTAURANT", max_hops=2)
+
+        # 1. Irreplaceability floor: 1 / sqrt(25) = 0.20, clamped to floor 0.35
+        self.assertEqual(res["supplier_irreplaceability"]["irreplaceability_factor"], 0.35)
+
+        # 2. Charged-off SBA loan triggers underwriting risk flag and 0 active loans
+        applicant = res["applicant"]
+        self.assertEqual(applicant["sba_active_loans"], 0)
+        self.assertTrue(applicant["sba_any_charged_off"])
+        self.assertIsNotNone(applicant["underwriting_risk_flag"])
+        self.assertIn("SOLVENCY / DEFAULT RISK ALERT", applicant["underwriting_risk_flag"])
+
 
 # ---------------------------------------------------------------------------
 # 7. Tool 3: trace_anchor_footfall_cascade
@@ -1063,6 +1095,163 @@ class TestEvaluateApplicantQueue(unittest.TestCase):
         self.assertTrue(
             all(p["allocation_track"] == "supply_cascade_protection" for p in res_20k["recommended_portfolio"])
         )
+
+    def test_sba_active_vs_charged_off_underwriting_flag(self) -> None:
+        """Test active performing SBA loan gets fragility bonus while charged-off gets risk alert."""
+        rows: list[dict[str, Any]] = [
+            {
+                "business_id": "PERF", "name": "Performing Bakery", "legal_name": "Performing Bakery LLC",
+                "address": "100 Main St", "naics4": "3118", "corridor_peers_in_naics4": 2,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 22.0,
+                "tract_no_vehicle_pct": 60.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 1, "applicant_sba_active_loans": 1, "applicant_sba_usd": 100000.0,
+                "applicant_sba_charged_off": False,
+                "exposed_id": "E1", "exposed_name": "Coffee Shop", "hops": 1, "path_names": ["Performing Bakery", "Coffee Shop"],
+                "multiplicative_exposure": 0.10, "exposed_sba_loans": 0, "exposed_sba_active_loans": 0, "exposed_sba_usd": 0.0,
+            },
+            {
+                "business_id": "CHGOFF", "name": "Defaulted Bakery", "legal_name": "Defaulted Bakery LLC",
+                "address": "200 Main St", "naics4": "3118", "corridor_peers_in_naics4": 2,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 22.0,
+                "tract_no_vehicle_pct": 60.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 1, "applicant_sba_active_loans": 0, "applicant_sba_usd": 100000.0,
+                "applicant_sba_charged_off": True,
+                "exposed_id": "E2", "exposed_name": "Tea House", "hops": 1, "path_names": ["Defaulted Bakery", "Tea House"],
+                "multiplicative_exposure": 0.10, "exposed_sba_loans": 0, "exposed_sba_active_loans": 0, "exposed_sba_usd": 0.0,
+            },
+        ]
+        client = self._make_client(rows)
+        with patch.object(tools, "_client", return_value=client):
+            res = tools.evaluate_applicant_queue(["PERF", "CHGOFF"], total_budget=30000.0, reserve_equity_carveout=False)
+
+        perf = next(a for a in res["all_applicants_ranked"] if a["business_id"] == "PERF")
+        chgoff = next(a for a in res["all_applicants_ranked"] if a["business_id"] == "CHGOFF")
+
+        # Performing gets +15% SBA fragility bonus; no underwriting alert
+        self.assertEqual(perf["sba_fragility_multiplier"], 1.15)
+        self.assertIsNone(perf["underwriting_risk_flag"])
+
+        # Charged-off gets 1.0 (no fragility bonus) and triggers underwriting risk alert
+        self.assertEqual(chgoff["sba_fragility_multiplier"], 1.0)
+        self.assertIsNotNone(chgoff["underwriting_risk_flag"])
+        self.assertIn("SOLVENCY / DEFAULT RISK ALERT", chgoff["underwriting_risk_flag"])
+
+    def test_irreplaceability_floor_in_evaluate_applicant_queue(self) -> None:
+        """Test that broad NAICS categories with 25+ peers receive the 0.35 irreplaceability floor."""
+        rows: list[dict[str, Any]] = [
+            {
+                "business_id": "REST1", "name": "Busy Diner", "legal_name": "Busy Diner LLC",
+                "address": "50 6th St", "naics4": "7225", "corridor_peers_in_naics4": 36,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 22.0,
+                "tract_no_vehicle_pct": 60.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 0, "applicant_sba_usd": 0.0, "applicant_sba_charged_off": False,
+                "exposed_id": "E1", "exposed_name": "Buyer 1", "hops": 1, "path_names": ["Busy Diner", "Buyer 1"],
+                "multiplicative_exposure": 0.15, "exposed_sba_loans": 0, "exposed_sba_usd": 0.0,
+            }
+        ]
+        client = self._make_client(rows)
+        with patch.object(tools, "_client", return_value=client):
+            res = tools.evaluate_applicant_queue(["REST1"], total_budget=20000.0, reserve_equity_carveout=False)
+
+        cand = res["all_applicants_ranked"][0]
+        # 1 / sqrt(36) = 0.167 < 0.35 floor
+        self.assertEqual(cand["irreplaceability_factor"], 0.35)
+
+    def test_overlap_skip_deadlock_avoidance_when_no_better_alternative(self) -> None:
+        """When candidates overlap >60% and have <=3 new buyers, but no better alternative exists, do not deadlock."""
+        shared = [(f"E{i}", f"Buyer {i}", 1, 0.08, 0, 0.0) for i in range(10)]
+        rows: list[dict[str, Any]] = []
+        for eid, ename, hops, w, esba, eusd in shared:
+            rows.append({
+                "business_id": "A1", "name": "Anchor 1", "legal_name": "Anchor 1 LLC",
+                "address": "100 A St", "naics4": "3119", "corridor_peers_in_naics4": 1,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 25.0,
+                "tract_no_vehicle_pct": 60.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 0, "applicant_sba_usd": 0.0, "applicant_sba_charged_off": False,
+                "exposed_id": eid, "exposed_name": ename, "hops": hops, "path_names": ["Anchor 1", ename],
+                "multiplicative_exposure": w, "exposed_sba_loans": esba, "exposed_sba_usd": eusd,
+            })
+        # A2 shares all 10 buyers with A1 and adds only 1 new buyer
+        for eid, ename, hops, w, esba, eusd in shared + [("NEW_1", "New Buyer 1", 1, 0.10, 0, 0.0)]:
+            rows.append({
+                "business_id": "A2", "name": "Overlapping 2", "legal_name": "Overlapping 2 LLC",
+                "address": "200 B St", "naics4": "3119", "corridor_peers_in_naics4": 1,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 25.0,
+                "tract_no_vehicle_pct": 60.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 0, "applicant_sba_usd": 0.0, "applicant_sba_charged_off": False,
+                "exposed_id": eid, "exposed_name": ename, "hops": hops, "path_names": ["Overlapping 2", ename],
+                "multiplicative_exposure": w, "exposed_sba_loans": esba, "exposed_sba_usd": eusd,
+            })
+
+        client = self._make_client(rows)
+        with patch.object(tools, "_client", return_value=client):
+            res = tools.evaluate_applicant_queue(["A1", "A2"], total_budget=35000.0, reserve_equity_carveout=False)
+
+        # Because A2 is the only remaining candidate (no better alternative available), it should NOT be skipped
+        portfolio_ids = [p["business_id"] for p in res["recommended_portfolio"]]
+        self.assertIn("A1", portfolio_ids)
+        self.assertIn("A2", portfolio_ids)
+        self.assertEqual(len(res["skipped_high_overlap_applicants"]), 0)
+
+    def test_grant_concentration_cap_and_dust_distribution(self) -> None:
+        """Verify no single grant exceeds $25,000, and residual funds respect the cap."""
+        rows: list[dict[str, Any]] = [
+            {
+                "business_id": "A1", "name": "Anchor Firm", "legal_name": "Anchor Firm LLC",
+                "address": "100 A St", "naics4": "3119", "corridor_peers_in_naics4": 1,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 25.0,
+                "tract_no_vehicle_pct": 60.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 0, "applicant_sba_usd": 0.0, "applicant_sba_charged_off": False,
+                "exposed_id": f"E{i}", "exposed_name": f"Buyer {i}", "hops": 1, "path_names": ["Anchor Firm", f"Buyer {i}"],
+                "multiplicative_exposure": 0.05, "exposed_sba_loans": 0, "exposed_sba_usd": 0.0,
+            }
+            for i in range(12)
+        ] + [
+            {
+                "business_id": "A2", "name": "Second Firm", "legal_name": "Second Firm LLC",
+                "address": "200 B St", "naics4": "3231", "corridor_peers_in_naics4": 2,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 24.0,
+                "tract_no_vehicle_pct": 60.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 0, "applicant_sba_usd": 0.0, "applicant_sba_charged_off": False,
+                "exposed_id": f"S{i}", "exposed_name": f"Second Buyer {i}", "hops": 1, "path_names": ["Second Firm", f"Second Buyer {i}"],
+                "multiplicative_exposure": 0.04, "exposed_sba_loans": 0, "exposed_sba_usd": 0.0,
+            }
+            for i in range(8)
+        ]
+        client = self._make_client(rows)
+        with patch.object(tools, "_client", return_value=client):
+            res = tools.evaluate_applicant_queue(["A1", "A2"], total_budget=45000.0, reserve_equity_carveout=False)
+
+        # Tier 1 = 20k, Tier 2 = 15k. Residual = 10k.
+        # A1 headroom is 25k - 20k = 5k -> A1 capped at 25k.
+        # Remaining residual = 5k. A2 headroom is 25k - 15k = 10k -> A2 gets 5k -> 20k.
+        # Neither exceeds $25,000.
+        for p in res["recommended_portfolio"]:
+            self.assertLessEqual(p["recommended_grant_usd"], 25000.0)
+        self.assertEqual(res["total_allocated_usd"], 45000.0)
+
+    def test_scaled_equity_carveout_for_larger_budgets(self) -> None:
+        """For large budgets (e.g. $100k), up to 20% is reserved for leaf retail (2 slots at $10k each)."""
+        rows = self._build_queue_rows()
+        # Add third leaf applicant
+        rows.append({
+            "business_id": "L3", "name": "Corner Newsstand", "legal_name": "Corner Newsstand LLC",
+            "address": "15 6th St", "naics4": "4512", "corridor_peers_in_naics4": 3,
+            "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 29.0,
+            "tract_no_vehicle_pct": 65.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 180.0,
+            "applicant_sba_loans": 0, "applicant_sba_usd": 0.0, "applicant_sba_charged_off": False,
+            "exposed_id": None, "exposed_name": None, "hops": None, "path_names": None,
+            "multiplicative_exposure": None, "exposed_sba_loans": 0, "exposed_sba_usd": 0.0,
+        })
+        bids = ["A1", "A3", "A4", "A5", "L1", "L2", "L3"]
+        client = self._make_client(rows)
+        with patch.object(tools, "_client", return_value=client):
+            res = tools.evaluate_applicant_queue(bids, total_budget=100000.0, reserve_equity_carveout=True)
+
+        carveouts = [p for p in res["recommended_portfolio"] if p["allocation_track"] == "equity_carveout_bea_blindspot"]
+        # $100,000 * 0.20 = $20,000 -> 2 slots of $10,000
+        self.assertEqual(len(carveouts), 2)
+        self.assertEqual(sum(c["recommended_grant_usd"] for c in carveouts), 20000.0)
 
 
 # ---------------------------------------------------------------------------
