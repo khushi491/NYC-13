@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import time
 from typing import Any
 
 from google.cloud import bigquery
@@ -26,6 +27,8 @@ DATASET = os.environ.get("BQ_DATASET", "a4i_econ")
 GRAPH_NAME = f"{DATASET}.LocalEconomy"
 
 _BQ_CLIENT: bigquery.Client | None = None
+_META_CACHE: dict[str, tuple[float, Any]] = {}
+_CACHE_TTL_SEC = 180.0
 
 # Heuristic markers for large corporate/tech/entertainment/chain enterprises where
 # a $10k-$25k municipal micro-grant produces negligible counterfactual change in
@@ -60,12 +63,23 @@ def _client() -> bigquery.Client:
     return _BQ_CLIENT
 
 
+def clear_meta_cache() -> None:
+    """Clear in-memory metadata cache (useful for testing and corridor switches)."""
+    _META_CACHE.clear()
+
+
 def _norm_biz_name(name: str) -> str:
     return re.sub(r"[^a-z0-9 ]", "", (name or "").lower()).strip()
 
 
 def _active_corridor_meta() -> dict[str, Any]:
     """Read the currently loaded corridor name, business count, and baseline poverty rate."""
+    cli = _client()
+    is_live = isinstance(cli, bigquery.Client)
+    if is_live:
+        cached = _META_CACHE.get("corridor_meta")
+        if cached and (time.monotonic() - cached[0]) < _CACHE_TTL_SEC:
+            return cached[1]
     sql = f"""
     SELECT
       ANY_VALUE(b.corridor) AS corridor,
@@ -74,19 +88,29 @@ def _active_corridor_meta() -> dict[str, Any]:
     FROM `{PROJECT_ID}.{DATASET}.businesses` b
     LEFT JOIN `{PROJECT_ID}.{DATASET}.business_tracts_live` bt USING (business_id)
     """
-    rows = [dict(r) for r in _client().query(sql).result()]
+    rows = [dict(r) for r in cli.query(sql).result()]
     if not rows:
-        return {"corridor": "San Francisco Corridor", "total_businesses": 0, "avg_poverty_pct": 15.0}
-    r = rows[0]
-    return {
-        "corridor": r.get("corridor") or "San Francisco Corridor",
-        "total_businesses": int(r.get("total_businesses") or 0),
-        "avg_poverty_pct": float(r.get("avg_poverty_pct") or 15.0),
-    }
+        res = {"corridor": "San Francisco Corridor", "total_businesses": 0, "avg_poverty_pct": 15.0}
+    else:
+        r = rows[0]
+        res = {
+            "corridor": r.get("corridor") or "San Francisco Corridor",
+            "total_businesses": int(r.get("total_businesses") or 0),
+            "avg_poverty_pct": float(r.get("avg_poverty_pct") or 15.0),
+        }
+    if is_live:
+        _META_CACHE["corridor_meta"] = (time.monotonic(), res)
+    return res
 
 
 def _corridor_duplicate_summary() -> dict[str, Any]:
     """Detect duplicate business registrations (same name OR same legal_name+address, Notebook §11)."""
+    cli = _client()
+    is_live = isinstance(cli, bigquery.Client)
+    if is_live:
+        cached = _META_CACHE.get("dup_summary")
+        if cached and (time.monotonic() - cached[0]) < _CACHE_TTL_SEC:
+            return cached[1]
     sql = f"""
     WITH by_name AS (
       SELECT
@@ -132,7 +156,7 @@ def _corridor_duplicate_summary() -> dict[str, Any]:
             examples.append(label)
         if len(examples) >= 5:
             break
-    return {
+    res = {
         "duplicate_name_groups": len(name_rows),
         "extra_duplicate_rows": extra_rows,
         "duplicate_legal_entity_groups": len(legal_rows),
@@ -148,6 +172,9 @@ def _corridor_duplicate_summary() -> dict[str, Any]:
             else "Registry hygiene: 0 duplicate normalized business names or same-address entities detected."
         ),
     }
+    if is_live:
+        _META_CACHE["dup_summary"] = (time.monotonic(), res)
+    return res
 
 
 def _assess_grant_leverage(

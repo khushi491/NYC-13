@@ -8,7 +8,8 @@ Validates every layer of the ADK agent application:
   4. Pure domain helpers (name normalization, anti-hub legal_name/DBA/NAICS screening)
   5. All 6 custom Python BigQuery/GQL tools (with realistic mocked BigQuery responses)
   6. End-to-end ADK Runner + InMemorySessionService multi-turn tool-calling execution
-  7. Optional live Google Cloud validation (--live) against BigQuery, MCP, and Vertex AI
+  7. FastAPI Executive Grant Officer server & REST API endpoints (/api/health, /api/corridor, /api/search, /api/evaluate, /api/chat)
+  8. Optional live Google Cloud validation (--live) against BigQuery, MCP, and Vertex AI
 
 Usage:
   Offline / unit + integration validation (no GCP credentials required):
@@ -47,10 +48,12 @@ from google.adk.sessions import InMemorySessionService  # noqa: E402
 from google.adk.tools.function_tool import FunctionTool  # noqa: E402
 from google.adk.tools.mcp_tool.mcp_toolset import McpToolset  # noqa: E402
 from google.genai import types  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 import main_street_advisor  # noqa: E402
 from main_street_advisor import agent as agent_module  # noqa: E402
 from main_street_advisor import bq_mcp, tools  # noqa: E402
+import server  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -107,6 +110,8 @@ class TestProjectStructureAndConfig(unittest.TestCase):
             AGENT_DIR / ".env.example",
             AGENT_DIR / "deploy.sh",
             AGENT_DIR / "test_agent.py",
+            AGENT_DIR / "server.py",
+            AGENT_DIR / "static" / "index.html",
             AGENT_DIR / "main_street_advisor" / "__init__.py",
             AGENT_DIR / "main_street_advisor" / "agent.py",
             AGENT_DIR / "main_street_advisor" / "bq_mcp.py",
@@ -158,7 +163,9 @@ class TestProjectStructureAndConfig(unittest.TestCase):
             self.assertTrue(env_vars[key], f"{key} has empty value in .env.example")
             self.assertIn(f"ENV {key}=", docker_text, f"Missing ENV {key} in Dockerfile")
 
-        self.assertTrue("uvicorn server:app" in docker_text or "adk web" in docker_text)
+        self.assertIn("uvicorn server:app", docker_text)
+        self.assertIn("COPY server.py", docker_text)
+        self.assertIn("COPY static", docker_text)
 
 
 # ---------------------------------------------------------------------------
@@ -332,7 +339,14 @@ class TestPureHelpersAndGrantLeverage(unittest.TestCase):
         self.assertEqual(tools._norm_biz_name(None), "")  # type: ignore[arg-type]
 
     def test_assess_grant_leverage_dba_corporate_patterns(self) -> None:
-        for name in ["Waymo LLC", "Starbucks Coffee #123", "Impark Garage", "WeWork Market"]:
+        for name in [
+            "Waymo LLC",
+            "Starbucks Coffee #123",
+            "Impark Garage",
+            "WeWork Market",
+            "DS Waters",
+            "Primo Water",
+        ]:
             res = tools._assess_grant_leverage(name, "7225", "")
             self.assertEqual(res["eligibility_tier"], "enterprise_or_chain_hub", name)
             self.assertEqual(res["grant_leverage_multiplier"], 0.05)
@@ -382,14 +396,17 @@ class TestPureHelpersAndGrantLeverage(unittest.TestCase):
     def test_corridor_duplicate_summary(self) -> None:
         dup_client = _RoutingBigQueryClient(
             lambda _sql, _cfg: [
-                {"norm_name": "soma park inn", "sample_name": "Soma Park Inn", "sample_legal_name": "SPI LLC", "registration_count": 3},
-                {"norm_name": "mint cafe", "sample_name": "Mint Cafe", "sample_legal_name": "Mint LLC", "registration_count": 2},
+                {"grp_key": "soma park inn", "sample_name": "Soma Park Inn", "registration_count": 3, "match_type": "same_name"},
+                {"grp_key": "mint cafe", "sample_name": "Mint Cafe", "registration_count": 2, "match_type": "same_name"},
+                {"grp_key": "spi llc|101 6th st", "sample_name": "Soma Park Hotel / Soma Park Inn", "registration_count": 2, "match_type": "same_legal_and_address"},
             ]
         )
         with patch.object(tools, "_client", return_value=dup_client):
             summary = tools._corridor_duplicate_summary()
             self.assertEqual(summary["duplicate_name_groups"], 2)
             self.assertEqual(summary["extra_duplicate_rows"], 3)
+            self.assertEqual(summary["duplicate_legal_entity_groups"], 1)
+            self.assertEqual(summary["extra_legal_entity_rows"], 1)
             self.assertIn("Soma Park Inn (3 registrations)", summary["examples"])
             self.assertIn("Notebook §11", summary["note"])
 
@@ -398,6 +415,8 @@ class TestPureHelpersAndGrantLeverage(unittest.TestCase):
             clean = tools._corridor_duplicate_summary()
             self.assertEqual(clean["duplicate_name_groups"], 0)
             self.assertEqual(clean["extra_duplicate_rows"], 0)
+            self.assertEqual(clean["duplicate_legal_entity_groups"], 0)
+            self.assertEqual(clean["extra_legal_entity_rows"], 0)
             self.assertIn("0 duplicate", clean["note"])
 
 
@@ -865,7 +884,12 @@ class TestEvaluateApplicantQueue(unittest.TestCase):
                 return [{"corridor": "Central Market", "total_businesses": 233, "avg_poverty_pct": 22.0}]
             if "HAVING COUNT(*) > 1" in sql:
                 return [
-                    {"norm_name": "soma park inn", "sample_name": "Soma Park Inn", "sample_legal_name": "SPI", "registration_count": 2}
+                    {
+                        "grp_key": "soma park inn",
+                        "sample_name": "Soma Park Inn",
+                        "registration_count": 2,
+                        "match_type": "same_name",
+                    }
                 ]
             if "NOT IN UNNEST(@bids)" in sql:
                 return [
@@ -945,6 +969,57 @@ class TestEvaluateApplicantQueue(unittest.TestCase):
         self.assertIn("half_lift_scenario", res["counterfactual_sensitivity"])
         self.assertIn("double_lift_scenario", res["counterfactual_sensitivity"])
         self.assertEqual(res["registry_duplicate_hygiene"]["duplicate_name_groups"], 1)
+        self.assertEqual(res["registry_duplicate_hygiene"]["duplicate_legal_entity_groups"], 0)
+
+    def test_zero_new_exposure_candidate_skipped_when_new_exposure_exists(self) -> None:
+        """Verify candidate with 0 new downstream exposure is skipped if another candidate adds >0."""
+        # A1 covers Buyer 0..9 (10 buyers).
+        # Z1 covers Buyer 0..2 (subset of A1, 0 new exposed, high need/multiplier).
+        # A3 covers Ortho Buyer 0..5 (6 new exposed).
+        # Once A1 is funded, Z1 should be skipped because has_any_new_candidate is True and Z1 provides 0 new exposed.
+        rows: list[dict[str, Any]] = []
+        shared = [(f"E{i}", f"Buyer {i}", 1, 0.08, 0, 0.0) for i in range(10)]
+        for eid, ename, hops, w, esba, eusd in shared:
+            rows.append({
+                "business_id": "A1", "name": "Anchor Foods", "legal_name": "Anchor Foods LLC",
+                "address": "10 A St", "naics4": "3119", "corridor_peers_in_naics4": 1,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 28.0,
+                "tract_no_vehicle_pct": 60.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 0, "applicant_sba_usd": 0.0, "applicant_sba_charged_off": False,
+                "exposed_id": eid, "exposed_name": ename, "hops": hops, "path_names": ["Anchor Foods", ename],
+                "multiplicative_exposure": w, "exposed_sba_loans": esba, "exposed_sba_usd": eusd,
+            })
+        # Z1 has 3 buyers, all in A1's set
+        for eid, ename, hops, w, esba, eusd in shared[:3]:
+            rows.append({
+                "business_id": "Z1", "name": "Subset Provisions", "legal_name": "Subset Provisions LLC",
+                "address": "20 Z St", "naics4": "4244", "corridor_peers_in_naics4": 1,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 28.0,
+                "tract_no_vehicle_pct": 60.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 0, "applicant_sba_usd": 0.0, "applicant_sba_charged_off": False,
+                "exposed_id": eid, "exposed_name": ename, "hops": hops, "path_names": ["Subset Provisions", ename],
+                "multiplicative_exposure": w * 1.5, "exposed_sba_loans": esba, "exposed_sba_usd": eusd,
+            })
+        # A3 has 4 orthogonal buyers
+        for i in range(4):
+            rows.append({
+                "business_id": "A3", "name": "Mission Printworks", "legal_name": "Mission Printworks Inc",
+                "address": "30 M St", "naics4": "3231", "corridor_peers_in_naics4": 2,
+                "tract_geo_id": "06075017601", "tract_median_income": 45000, "tract_poverty_pct": 24.0,
+                "tract_no_vehicle_pct": 55.0, "tract_assistance_pct": 18.0, "allocated_footfall_workers": 0.0,
+                "applicant_sba_loans": 1, "applicant_sba_usd": 95000.0, "applicant_sba_charged_off": False,
+                "exposed_id": f"O{i}", "exposed_name": f"Ortho Buyer {i}", "hops": 1, "path_names": ["Mission Printworks", f"Ortho Buyer {i}"],
+                "multiplicative_exposure": 0.07, "exposed_sba_loans": 0, "exposed_sba_usd": 0.0,
+            })
+
+        client = self._make_client(rows)
+        with patch.object(tools, "_client", return_value=client):
+            res = tools.evaluate_applicant_queue(["A1", "Z1", "A3"], total_budget=35000.0, reserve_equity_carveout=False)
+
+        portfolio_ids = [p["business_id"] for p in res["recommended_portfolio"]]
+        self.assertIn("A1", portfolio_ids)
+        self.assertIn("A3", portfolio_ids)
+        self.assertNotIn("Z1", portfolio_ids)  # Z1 skipped because new_cnt == 0 while A3 had new_cnt > 0
 
     def test_footfall_does_not_affect_supply_cascade_score(self) -> None:
         """Non-negotiable Rule #4: allocated_footfall_workers must NEVER change B2B cascade score."""
@@ -1121,6 +1196,25 @@ class TestGetSampleApplicantQueue(unittest.TestCase):
         self.assertIn("L1", ids)
         self.assertIn("L2", ids)
         self.assertEqual(res["total_budget_usd"], 50000.0)
+
+    def test_sample_queue_deduplicates_same_legal_name(self) -> None:
+        """Verify get_sample_applicant_queue filters duplicate legal_name across applicants."""
+        rows = [
+            {"business_id": "B1", "name": "Coffee Roasters A", "legal_name": "Apex Holdings LLC", "address": "1 A St", "naics4": "3119", "exposed_2hop": 40, "weighted_exp": 2.5, "has_sba": False, "tract_poverty_pct": 25.0},
+            {"business_id": "B2", "name": "Coffee Roasters B", "legal_name": "Apex Holdings LLC", "address": "2 B St", "naics4": "3119", "exposed_2hop": 35, "weighted_exp": 2.2, "has_sba": False, "tract_poverty_pct": 25.0},
+            {"business_id": "B3", "name": "Independent Bakery", "legal_name": "Indie Bake Inc", "address": "3 C St", "naics4": "3118", "exposed_2hop": 30, "weighted_exp": 2.0, "has_sba": False, "tract_poverty_pct": 25.0},
+        ]
+        client = _RoutingBigQueryClient(
+            lambda sql, _cfg: [{"corridor": "Central Market", "total_businesses": 200, "avg_poverty_pct": 20.0}]
+            if "ANY_VALUE(b.corridor)" in sql
+            else rows
+        )
+        with patch.object(tools, "_client", return_value=client):
+            res = tools.get_sample_applicant_queue()
+        ids = res["applicant_business_ids"]
+        self.assertIn("B1", ids)
+        self.assertNotIn("B2", ids)  # Duplicate legal_name "Apex Holdings LLC" filtered out
+        self.assertIn("B3", ids)
 
 
 # ---------------------------------------------------------------------------
@@ -1318,7 +1412,101 @@ class TestAdkRunnerEndToEnd(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 12. Optional Live Cloud Validation (--live)
+# 12. FastAPI Executive Grant Officer Server Endpoints Validation
+# ---------------------------------------------------------------------------
+
+
+class TestServerEndpoints(unittest.TestCase):
+    """Validate FastAPI server.py endpoints, request validation, and UI delivery."""
+
+    def setUp(self) -> None:
+        self.client = TestClient(server.app)
+
+    def test_server_index_serves_html(self) -> None:
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("text/html", resp.headers["content-type"])
+        self.assertIn("Main Street Relief Grant Advisor", resp.text)
+        self.assertIn("Friday Grant Memo", resp.text)
+
+    def test_server_health_metadata(self) -> None:
+        resp = self.client.get("/api/health")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data["status"], "ok")
+        self.assertEqual(data["model"], agent_module.MODEL_NAME)
+        self.assertIn("vertex_location", data)
+        self.assertIn("project_id", data)
+        self.assertIn("dataset", data)
+        self.assertIsInstance(data["mcp_enabled"], bool)
+
+    def test_server_corridor_queue(self) -> None:
+        mock_queue = {
+            "corridor": "Central Market, San Francisco",
+            "applicant_business_ids": ["B001", "B002"],
+        }
+        with patch.object(server, "get_sample_applicant_queue", return_value=mock_queue):
+            resp = self.client.get("/api/corridor")
+            self.assertEqual(resp.status_code, 200)
+            data = resp.json()
+            self.assertEqual(data["model"], agent_module.MODEL_NAME)
+            self.assertEqual(data["queue"]["corridor"], "Central Market, San Francisco")
+
+    def test_server_search_endpoint(self) -> None:
+        mock_results = {"match_count": 1, "businesses": [{"name": "Market Cafe"}]}
+        with patch.object(server, "search_corridor_businesses", return_value=mock_results):
+            resp = self.client.get("/api/search?q=Market&limit=10")
+            self.assertEqual(resp.status_code, 200)
+            data = resp.json()
+            self.assertEqual(data["match_count"], 1)
+
+    def test_server_evaluate_endpoint_success_and_error(self) -> None:
+        mock_eval = {
+            "total_budget_usd": 50000.0,
+            "recommended_portfolio": [
+                {"business_id": "A1", "allocation_track": "supply_cascade_protection"}
+            ],
+        }
+        with patch.object(server, "evaluate_applicant_queue", return_value=mock_eval), \
+             patch.object(server, "trace_supply_cascade", return_value={"hops": 2}), \
+             patch.object(server, "run_corridor_equity_audit", return_value={"cohort_comparison": []}), \
+             patch.object(server, "trace_anchor_footfall_cascade", return_value={"blocks": []}):
+            resp = self.client.post(
+                "/api/evaluate",
+                json={"business_ids": ["A1"], "total_budget": 50000.0},
+            )
+            self.assertEqual(resp.status_code, 200)
+            data = resp.json()
+            self.assertEqual(data["model"], agent_module.MODEL_NAME)
+            self.assertIn("A1", data["traces"])
+
+        # Error case: evaluate returns error dict -> HTTP 400
+        with patch.object(server, "evaluate_applicant_queue", return_value={"error": "Invalid queue"}):
+            resp_err = self.client.post(
+                "/api/evaluate",
+                json={"business_ids": ["BAD_ID"]},
+            )
+            self.assertEqual(resp_err.status_code, 400)
+            self.assertIn("Invalid queue", resp_err.json()["detail"])
+
+    def test_server_chat_endpoint(self) -> None:
+        async def fake_run_async(*args: Any, **kwargs: Any) -> AsyncGenerator[Any, None]:
+            part = types.Part(text="Memo response from Gemini 4 Neon")
+            event = MagicMock()
+            event.content = types.Content(role="model", parts=[part])
+            event.is_final_response.return_value = True
+            yield event
+
+        with patch.object(server._RUNNER, "run_async", side_effect=fake_run_async):
+            resp = self.client.post("/api/chat", json={"message": "Draft memo"})
+            self.assertEqual(resp.status_code, 200)
+            data = resp.json()
+            self.assertIn("Memo response", data["reply"])
+            self.assertTrue(data["session_id"])
+
+
+# ---------------------------------------------------------------------------
+# 13. Optional Live Cloud Validation (--live)
 # ---------------------------------------------------------------------------
 
 
@@ -1403,6 +1591,7 @@ def main() -> int:
         TestEvaluateApplicantQueue,
         TestRunCorridorEquityAudit,
         TestGetSampleApplicantQueue,
+        TestServerEndpoints,
         TestAdkRunnerEndToEnd,
     ]
     for cls in offline_classes:

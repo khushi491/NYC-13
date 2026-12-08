@@ -43,8 +43,8 @@ joined AS (
     COALESCE(c.exposed_count, 0) AS exposed_count,
     COALESCE(c.total_weighted_exposure, 0.0) AS total_weighted_exposure,
     RANK() OVER (ORDER BY COALESCE(c.total_weighted_exposure, 0.0) DESC) AS exposure_rank
-  FROM `qwiklabs-gcp-00-e1b96ca01f80.a4i_econ.businesses` b
-  LEFT JOIN `qwiklabs-gcp-00-e1b96ca01f80.a4i_econ.business_tracts_live` bt USING (business_id)
+  FROM a4i_econ.businesses b
+  LEFT JOIN a4i_econ.business_tracts_live bt USING (business_id)
   LEFT JOIN cascades c ON b.business_id = c.seed_id
 )
 SELECT

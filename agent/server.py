@@ -3,24 +3,26 @@
 Serves:
   - GET  /                : Executive Grant Officer Dashboard & Printable Friday Grant Memo UI
   - GET  /api/health      : Runtime metadata (model, location, dataset)
-  - GET  /api/corridor    : Active corridor metadata, sample 10-applicant queue, and search
+  - GET  /api/corridor    : Active corridor metadata and sample 10-applicant queue
   - GET  /api/search      : Search corridor businesses by name, legal_name, address, or NAICS
   - POST /api/evaluate    : Full Friday Grant Memo evaluation (GQL cascades, overlap, equity audit, anchor risk)
-  - POST /api/chat        : Live ADK agent chat powered by Gemini 4 Neon + BigQuery Property Graph + BigQuery MCP
+  - POST /api/chat        : Blocking ADK agent chat (backward compatible)
+  - POST /api/chat/stream : Streaming SSE ADK agent chat with live tool-call events
 """
 
 from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, AsyncIterator
 import uuid
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -48,7 +50,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 app = FastAPI(
     title="SF Main Street Relief Grant Advisor",
     description="Executive Grant Officer UI & ADK Agent backed by BigQuery Property Graphs and Gemini 4 Neon.",
-    version="2.0.0",
+    version="2.1.0",
 )
 
 if STATIC_DIR.exists():
@@ -75,6 +77,31 @@ class EvaluateRequest(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=4000)
     session_id: str | None = None
+    context: dict[str, Any] | None = None
+
+
+def _build_prompt_with_context(message: str, context: dict[str, Any] | None) -> str:
+    if not context:
+        return message
+    compact = json.dumps(context, separators=(",", ":"), default=str)[:2200]
+    return (
+        "[Active Grant Memo Context already computed in UI — reuse these exact numbers for "
+        "follow-up questions unless the user asks to re-query or run a new MCP/GQL check]\n"
+        f"{compact}\n\n"
+        f"[Officer Question]\n{message}"
+    )
+
+
+async def _ensure_session(session_id: str | None) -> str:
+    sid = (session_id or "").strip() or str(uuid.uuid4())
+    if sid not in _CREATED_SESSIONS:
+        await _SESSION_SERVICE.create_session(
+            app_name=APP_NAME,
+            user_id="grant_officer",
+            session_id=sid,
+        )
+        _CREATED_SESSIONS.add(sid)
+    return sid
 
 
 @app.get("/")
@@ -149,7 +176,6 @@ async def evaluate_queue_endpoint(req: EvaluateRequest) -> dict[str, Any]:
     ]
     all_funded_ids = [p["business_id"] for p in portfolio]
 
-    # Run GQL traces for every supply-cascade grantee + equity audit + anchor-closure in parallel
     trace_tasks = [
         loop.run_in_executor(_EXECUTOR, trace_supply_cascade, bid, req.max_hops, 24)
         for bid in cascade_grantee_ids
@@ -177,24 +203,15 @@ async def evaluate_queue_endpoint(req: EvaluateRequest) -> dict[str, Any]:
 
 @app.post("/api/chat")
 async def chat_with_agent(req: ChatRequest) -> dict[str, Any]:
-    session_id = (req.session_id or "").strip() or str(uuid.uuid4())
-    user_id = "grant_officer"
-
-    if session_id not in _CREATED_SESSIONS:
-        await _SESSION_SERVICE.create_session(
-            app_name=APP_NAME,
-            user_id=user_id,
-            session_id=session_id,
-        )
-        _CREATED_SESSIONS.add(session_id)
-
-    content = types.Content(role="user", parts=[types.Part(text=req.message)])
+    session_id = await _ensure_session(req.session_id)
+    prompt = _build_prompt_with_context(req.message, req.context)
+    content = types.Content(role="user", parts=[types.Part(text=prompt)])
     tool_calls: list[dict[str, Any]] = []
     final_chunks: list[str] = []
 
     try:
         async for event in _RUNNER.run_async(
-            user_id=user_id,
+            user_id="grant_officer",
             session_id=session_id,
             new_message=content,
         ):
@@ -202,12 +219,7 @@ async def chat_with_agent(req: ChatRequest) -> dict[str, Any]:
                 for part in event.content.parts:
                     fc = getattr(part, "function_call", None)
                     if fc:
-                        tool_calls.append(
-                            {
-                                "name": fc.name,
-                                "args": dict(fc.args or {}),
-                            }
-                        )
+                        tool_calls.append({"name": fc.name, "args": dict(fc.args or {})})
                     txt = getattr(part, "text", None)
                     if txt and event.is_final_response():
                         final_chunks.append(txt)
@@ -220,3 +232,40 @@ async def chat_with_agent(req: ChatRequest) -> dict[str, Any]:
         "tool_calls": tool_calls,
         "reply": "\n".join(final_chunks).strip() or "No response generated.",
     }
+
+
+@app.post("/api/chat/stream")
+async def chat_stream(req: ChatRequest) -> StreamingResponse:
+    """Stream live ADK tool calls and Gemini 4 Neon response chunks via SSE."""
+    session_id = await _ensure_session(req.session_id)
+    prompt = _build_prompt_with_context(req.message, req.context)
+    content = types.Content(role="user", parts=[types.Part(text=prompt)])
+
+    async def event_gen() -> AsyncIterator[str]:
+        def _sse(payload: dict[str, Any]) -> str:
+            return f"data: {json.dumps(payload, default=str)}\n\n"
+
+        yield _sse({"type": "session", "session_id": session_id, "model": MODEL_NAME})
+        try:
+            async for event in _RUNNER.run_async(
+                user_id="grant_officer",
+                session_id=session_id,
+                new_message=content,
+            ):
+                if event.content and event.content.parts:
+                    for part in event.content.parts:
+                        fc = getattr(part, "function_call", None)
+                        if fc:
+                            yield _sse({"type": "tool_call", "name": fc.name})
+                        txt = getattr(part, "text", None)
+                        if txt and not getattr(part, "thought", False):
+                            yield _sse({"type": "text", "text": txt, "final": bool(event.is_final_response())})
+            yield _sse({"type": "done"})
+        except Exception as exc:
+            yield _sse({"type": "error", "error": str(exc)})
+
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
