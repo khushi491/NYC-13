@@ -29,8 +29,6 @@
       --red: #b91c1c;
       --red-soft: #fef2f2;
       --red-border: #fecaca;
-      --teal: #0f766e;
-      --teal-soft: #f0fdfa;
       --shadow: 0 1px 2px rgba(9, 9, 11, 0.05);
       --radius: 10px;
     }
@@ -56,8 +54,6 @@
       --red: #f87171;
       --red-soft: rgba(248, 113, 113, 0.12);
       --red-border: rgba(248, 113, 113, 0.3);
-      --teal: #2dd4bf;
-      --teal-soft: rgba(45, 212, 191, 0.12);
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     }
 
@@ -86,84 +82,32 @@
       gap: 1rem;
       flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 0.9rem;
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 0.9rem;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-    }
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
+    .brand h1 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.015em; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 
     /* Buttons & Badges */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.48rem 0.85rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.46rem 0.85rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 0.82rem; font-weight: 500; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .btn:hover:not(:disabled) {
-      background: var(--surface-subtle);
-      border-color: var(--border-strong);
-    }
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: #1d4ed8;
-      border-color: #1d4ed8;
-    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.22rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--text-secondary);
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.22rem 0.6rem; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-secondary);
       white-space: nowrap;
     }
     .pill-blue { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
@@ -171,18 +115,11 @@
     .pill-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
     .pill-red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
 
-    /* Main Layout */
-    .layout {
-      max-width: 1460px;
+    /* Main Centered Executive Container */
+    .container {
+      max-width: 1180px;
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: 330px minmax(0, 1fr);
-      gap: 1.5rem;
       padding: 1.5rem;
-      align-items: start;
-    }
-    @media (max-width: 1060px) {
-      .layout { grid-template-columns: 1fr; }
     }
 
     /* Cards */
@@ -193,423 +130,184 @@
       padding: 1.25rem;
       box-shadow: var(--shadow);
     }
-    .card + .card { margin-top: 1.15rem; }
+    .card + .card { margin-top: 1.1rem; }
     .section-kicker {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      margin-bottom: 0.2rem;
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.2rem;
     }
-    .section-title {
-      margin: 0 0 0.35rem 0;
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-    }
-    .section-desc {
-      margin: 0 0 1rem 0;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+    .section-title { margin: 0 0 0.35rem 0; font-size: 1.06rem; font-weight: 700; letter-spacing: -0.015em; }
+    .section-desc { margin: 0 0 1rem 0; font-size: 0.84rem; color: var(--muted); }
 
-    /* Sidebar Controls */
-    .sidebar {
-      position: sticky;
-      top: 76px;
-    }
-    @media (max-width: 1060px) {
-      .sidebar { position: static; }
-    }
-    .field { margin-bottom: 0.85rem; }
-    .field label {
+    /* Workspace Navigation Tabs */
+    .nav-tabs {
       display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 0.35rem;
-    }
-    .input {
-      width: 100%;
-      padding: 0.5rem 0.65rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.84rem;
-    }
-    .input:focus {
-      outline: 2px solid var(--accent-border);
-      border-color: var(--accent);
-    }
-    .checkbox-row {
-      display: flex;
-      align-items: center;
       gap: 0.5rem;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    /* Applicant Queue List */
-    .queue-list {
-      max-height: 360px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-top: 0.5rem;
-    }
-    .queue-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.55rem;
-      padding: 0.55rem 0.7rem;
+      margin: 1.15rem 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.8rem;
-      cursor: pointer;
-      transition: background 0.12s ease;
-    }
-    .queue-item:last-child { border-bottom: none; }
-    .queue-item:hover { background: var(--surface-subtle); }
-    .queue-item input { margin-top: 0.2rem; accent-color: var(--accent); }
-    .queue-meta { font-size: 0.72rem; color: var(--muted); }
-
-    .search-dropdown {
-      position: relative;
-      z-index: 30;
-    }
-    .search-results {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 100%;
-      margin-top: 4px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-      max-height: 220px;
-      overflow-y: auto;
-      z-index: 35;
-      display: none;
-    }
-    .search-results.open { display: block; }
-    .search-result-item {
-      padding: 0.5rem 0.7rem;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      font-size: 0.78rem;
-    }
-    .search-result-item:hover { background: var(--accent-soft); }
-
-    /* Memo Masthead */
-    .memo-header {
-      border-left: 4px solid var(--accent);
-      background: var(--surface);
-    }
-    .memo-header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
+      padding-bottom: 0.65rem;
       flex-wrap: wrap;
     }
-    .memo-title {
-      margin: 0.15rem 0 0.35rem 0;
-      font-size: 1.38rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.75rem;
-      margin-top: 1rem;
-    }
-    @media (max-width: 780px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .kpi-box {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
+    .nav-tab {
+      padding: 0.48rem 0.95rem;
       border-radius: 8px;
-      padding: 0.75rem 0.9rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .nav-tab:hover { color: var(--text); background: var(--surface-subtle); }
+    .nav-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Masthead & KPIs */
+    .memo-header { border-left: 4px solid var(--accent); }
+    .memo-header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .memo-title { margin: 0.15rem 0 0.3rem 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem;
+    }
+    @media (max-width: 780px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-box {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.75rem 0.9rem;
+    }
+    .kpi-label { font-size: 0.71rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
     .kpi-val { font-size: 1.25rem; font-weight: 700; margin-top: 0.15rem; }
     .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 0.15rem; }
 
     /* Tables */
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.83rem;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th {
-      text-align: left;
-      padding: 0.58rem 0.65rem;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border-strong);
-      background: var(--surface-subtle);
-      white-space: nowrap;
+      text-align: left; padding: 0.56rem 0.65rem; font-size: 0.71rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
+      border-bottom: 1px solid var(--border-strong); background: var(--surface-subtle); white-space: nowrap;
     }
-    td {
-      padding: 0.65rem 0.65rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
+    td { padding: 0.62rem 0.65rem; border-bottom: 1px solid var(--border); vertical-align: top; }
     tr:last-child td { border-bottom: none; }
-    tr.total-row td {
-      font-weight: 700;
-      background: var(--surface-subtle);
-      border-top: 2px solid var(--border-strong);
-    }
+    tr.total-row td { font-weight: 700; background: var(--surface-subtle); border-top: 2px solid var(--border-strong); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.9rem;
-    }
+    /* Sub-tabs & SVG Graph */
+    .tabs { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
     .tab-btn {
-      padding: 0.4rem 0.75rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      padding: 0.38rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-subtle); color: var(--text-secondary);
+      font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    /* SVG Cascade Graph */
     .graph-shell {
-      position: relative;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
-      overflow: hidden;
+      position: relative; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); overflow: hidden;
     }
     .graph-legend {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-      padding: 0.6rem 0.9rem;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-subtle);
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      align-items: center;
-      justify-content: space-between;
+      display: flex; gap: 1rem; flex-wrap: wrap; padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--border); background: var(--surface-subtle);
+      font-size: 0.75rem; color: var(--text-secondary); align-items: center; justify-content: space-between;
     }
     .legend-items { display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: center; }
-    .dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-right: 0.35rem;
-      vertical-align: middle;
-    }
-    #cascade-svg {
-      width: 100%;
-      height: 430px;
-      display: block;
-    }
-    .svg-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.35rem; vertical-align: middle; }
+    #cascade-svg { width: 100%; height: 430px; display: block; }
+    .svg-node { cursor: pointer; }
     .svg-node:hover rect { stroke-width: 2.5px; }
     .graph-tooltip {
-      position: absolute;
-      pointer-events: none;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 0.55rem 0.75rem;
-      font-size: 0.76rem;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
-      max-width: 310px;
-      display: none;
-      z-index: 25;
+      position: absolute; pointer-events: none; background: var(--surface);
+      border: 1px solid var(--border-strong); border-radius: 8px; padding: 0.55rem 0.75rem;
+      font-size: 0.76rem; box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+      max-width: 320px; display: none; z-index: 25;
     }
 
-    /* Comparison / Callout Grids */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.9rem;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.9rem;
-    }
-    @media (max-width: 900px) {
-      .grid-3, .grid-2 { grid-template-columns: 1fr; }
-    }
-    .subcard {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.95rem;
-      background: var(--surface-subtle);
-    }
-    .subcard h4 {
-      margin: 0 0 0.45rem 0;
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-    .callout {
-      border-radius: 8px;
-      padding: 0.9rem 1rem;
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-    }
+    /* Grids & Callouts */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+    @media (max-width: 860px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    .subcard { border: 1px solid var(--border); border-radius: 8px; padding: 0.95rem; background: var(--surface-subtle); }
+    .subcard h4 { margin: 0 0 0.45rem 0; font-size: 0.86rem; font-weight: 700; }
+    .callout { border-radius: 8px; padding: 0.85rem 1rem; border: 1px solid var(--border); font-size: 0.84rem; }
     .callout-blue { background: var(--accent-soft); border-color: var(--accent-border); }
     .callout-amber { background: var(--amber-soft); border-color: var(--amber-border); }
-    .callout-green { background: var(--green-soft); border-color: var(--green-border); }
     .callout-red { background: var(--red-soft); border-color: var(--red-border); }
 
-    /* Equity Stacked Bars */
+    /* Equity Bars */
     .bar-row { margin-bottom: 0.7rem; }
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin-bottom: 0.25rem;
-    }
-    .stacked-bar {
-      height: 18px;
-      border-radius: 6px;
-      overflow: hidden;
-      display: flex;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-    }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .stacked-bar { height: 18px; border-radius: 6px; overflow: hidden; display: flex; background: var(--surface-subtle); border: 1px solid var(--border); }
     .seg { height: 100%; transition: width 0.3s ease; }
 
-    /* Chat Drawer */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 9, 11, 0.45);
-      z-index: 60;
-      display: none;
-    }
+    /* Slide-Over Drawers (Queue Config & ADK Chat) */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(9, 9, 11, 0.45); z-index: 60; display: none; }
     .drawer-backdrop.open { display: block; }
-    .chat-drawer {
-      position: fixed;
-      top: 0;
-      right: -520px;
-      width: min(500px, 100vw);
-      height: 100vh;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      z-index: 70;
-      display: flex;
-      flex-direction: column;
-      transition: right 0.22s ease;
-      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.18);
+    .drawer {
+      position: fixed; top: 0; height: 100vh; background: var(--surface);
+      z-index: 70; display: flex; flex-direction: column;
+      transition: transform 0.22s ease; box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
     }
-    .chat-drawer.open { right: 0; }
-    .drawer-header {
-      padding: 1rem 1.15rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .drawer-left { left: 0; width: min(380px, 100vw); border-right: 1px solid var(--border); transform: translateX(-100%); }
+    .drawer-left.open { transform: translateX(0); }
+    .drawer-right { right: 0; width: min(500px, 100vw); border-left: 1px solid var(--border); transform: translateX(100%); }
+    .drawer-right.open { transform: translateX(0); }
+    .drawer-header { padding: 1rem 1.15rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 1rem 1.15rem; }
+
+    .field { margin-bottom: 0.85rem; }
+    .field label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem; }
+    .input {
+      width: 100%; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.84rem;
     }
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 1rem 1.15rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
+    .input:focus { outline: 2px solid var(--accent-border); border-color: var(--accent); }
+    .queue-list { max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 0.5rem; }
+    .queue-item { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); font-size: 0.8rem; cursor: pointer; }
+    .queue-item:last-child { border-bottom: none; }
+    .queue-item:hover { background: var(--surface-subtle); }
+    .queue-item input { margin-top: 0.2rem; accent-color: var(--accent); }
+    .queue-meta { font-size: 0.72rem; color: var(--muted); }
+    .search-dropdown { position: relative; z-index: 30; }
+    .search-results {
+      position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: var(--surface);
+      border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.14);
+      max-height: 220px; overflow-y: auto; z-index: 35; display: none;
     }
-    .msg {
-      padding: 0.75rem 0.9rem;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      border: 1px solid var(--border);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .msg-user {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      align-self: flex-end;
-      max-width: 88%;
-    }
-    .msg-agent {
-      background: var(--surface-subtle);
-      align-self: stretch;
-    }
-    .tool-trace {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      margin-bottom: 0.55rem;
-    }
-    .drawer-presets {
-      padding: 0.65rem 1.15rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-      background: var(--surface-subtle);
-    }
-    .drawer-form {
-      padding: 0.8rem 1.15rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 0.5rem;
-    }
+    .search-results.open { display: block; }
+    .search-result-item { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 0.78rem; }
+    .search-result-item:hover { background: var(--accent-soft); }
+
+    /* Chat Messages */
+    .chat-messages { flex: 1; overflow-y: auto; padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    .msg { padding: 0.75rem 0.9rem; border-radius: 10px; font-size: 0.84rem; border: 1px solid var(--border); white-space: pre-wrap; word-break: break-word; }
+    .msg-user { background: var(--accent-soft); border-color: var(--accent-border); align-self: flex-end; max-width: 88%; }
+    .msg-agent { background: var(--surface-subtle); align-self: stretch; }
+    .tool-trace { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.55rem; }
+    .drawer-presets { padding: 0.65rem 1.15rem; border-top: 1px solid var(--border); display: flex; gap: 0.4rem; flex-wrap: wrap; background: var(--surface-subtle); }
+    .drawer-form { padding: 0.8rem 1.15rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem; }
 
     /* Loading & Error */
     .loading-banner {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 1rem 1.25rem;
-      border-radius: 10px;
-      border: 1px solid var(--accent-border);
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 0.88rem;
-      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.6rem; padding: 1rem 1.25rem;
+      border-radius: 10px; border: 1px solid var(--accent-border); background: var(--accent-soft);
+      color: var(--accent); font-weight: 600; font-size: 0.88rem; margin-bottom: 1rem;
     }
     .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid var(--accent-border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
+      width: 15px; height: 15px; border: 2px solid var(--accent-border);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; flex-shrink: 0;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Print-Ready Friday Grant Memo */
+    /* Print-Ready Friday Grant Memo: Prints ALL 3 tabs cleanly */
     @media print {
-      .topbar, .sidebar, .chat-drawer, .drawer-backdrop, .no-print { display: none !important; }
-      .layout { display: block; padding: 0; max-width: 100%; }
+      .topbar, .drawer, .drawer-backdrop, .nav-tabs, .no-print { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .tab-pane { display: block !important; margin-bottom: 1rem; }
       body { background: #fff; color: #000; }
       .card { box-shadow: none; break-inside: avoid; border-color: #d4d4d8; margin-bottom: 0.9rem; }
       #cascade-svg { height: 340px; }
@@ -617,121 +315,78 @@
   </style>
 </head>
 <body>
-  <!-- Top Bar -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">MS</div>
       <div>
         <h1>Main Street Relief Grant Advisor</h1>
-        <div class="brand-sub" id="topbar-sub">SF OEWD Decision Workbench · BigQuery Property Graph + Gemini 4 Neon</div>
+        <div class="brand-sub">SF OEWD Decision Workbench · BigQuery Property Graph + Gemini 4 Neon</div>
       </div>
     </div>
     <div class="top-actions">
       <span class="pill pill-blue mono" id="corridor-pill">Loading corridor…</span>
       <span class="pill mono" id="model-pill">gemini-4-neon</span>
-      <button class="btn" id="theme-toggle" title="Toggle Dark Mode">Dark Mode</button>
-      <button class="btn" onclick="window.print()">Print / Export PDF</button>
-      <button class="btn btn-primary" id="open-chat-btn">Ask Gemini 4 Neon Advisor</button>
+      <button class="btn" id="open-queue-btn">Edit Queue &amp; Budget (<span id="selected-count">0</span>)</button>
+      <button class="btn" id="theme-toggle">Dark Mode</button>
+      <button class="btn" onclick="window.print()">Print / PDF Memo</button>
+      <button class="btn btn-primary" id="open-chat-btn">Ask Gemini 4 Neon</button>
     </div>
   </header>
 
-  <main class="layout">
-    <!-- Left Sidebar: Queue & Parameters -->
-    <aside class="sidebar">
-      <div class="card">
-        <div class="section-kicker">Grant Officer Controls</div>
-        <h2 class="section-title">Relief Budget &amp; Queue</h2>
-        <p class="section-desc">Configure funding parameters and select applicants on your desk.</p>
+  <main class="container">
+    <div id="status-banner" class="loading-banner">
+      <div class="spinner"></div>
+      <span>Traversing BigQuery Property Graph (<span class="mono">a4i_econ.LocalEconomy</span>) and auditing corridor equity…</span>
+    </div>
+    <div id="error-banner" class="callout callout-red" style="display:none; margin-bottom:1rem;"></div>
 
-        <div class="field">
-          <label for="budget-input"><span>Total Relief Budget (USD)</span></label>
-          <input class="input mono" id="budget-input" type="number" min="5000" max="500000" step="5000" value="50000" />
-        </div>
-
-        <div class="field">
-          <label for="lift-slider">
-            <span>Counterfactual Survival Lift / $10k</span>
-            <span class="mono" id="lift-value">+18 pp</span>
-          </label>
-          <input id="lift-slider" type="range" min="9" max="36" step="3" value="18" style="width:100%; accent-color: var(--accent);" />
-          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--muted);" class="mono">
-            <span>+9 pp (0.5×)</span><span>+18 pp (Base)</span><span>+36 pp (2.0×)</span>
+    <div id="memo-content" style="display:none;">
+      <!-- Executive Masthead -->
+      <div class="card memo-header">
+        <div class="memo-header-top">
+          <div>
+            <div class="section-kicker">Friday Grant Decision Memo · SF Office of Economic &amp; Workforce Development</div>
+            <h2 class="memo-title" id="memo-corridor-title">Emergency Micro-Grant Recommendation</h2>
+            <div style="font-size:0.84rem; color:var(--muted);" id="memo-subtitle"></div>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <span class="pill pill-green mono" id="pill-budget-status">$50,000 / $50,000 Allocated</span>
+            <span class="pill pill-blue mono">GQL Depth: 1–2 Hops</span>
           </div>
         </div>
-
-        <div class="field">
-          <label class="checkbox-row">
-            <input type="checkbox" id="carveout-toggle" checked style="accent-color: var(--accent);" />
-            <span>Reserve $10k BEA-Blindspot Equity Carve-Out</span>
-          </label>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Total Allocated</div>
+            <div class="kpi-val mono" id="kpi-allocated">$50,000</div>
+            <div class="kpi-sub" id="kpi-grantees-sub">4 independent grantees</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Downstream Protected</div>
+            <div class="kpi-val mono" id="kpi-protected">0</div>
+            <div class="kpi-sub">Unique corridor businesses (1–2 hops)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Funded Tract Poverty</div>
+            <div class="kpi-val mono" id="kpi-poverty">—</div>
+            <div class="kpi-sub" id="kpi-poverty-vs">vs. corridor baseline</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Enterprise Hubs Blocked</div>
+            <div class="kpi-val mono" id="kpi-rejected">0</div>
+            <div class="kpi-sub">Anti-hub DBA + legal_name screen</div>
+          </div>
         </div>
-
-        <div class="field search-dropdown">
-          <label for="biz-search"><span>Add Business from Corridor</span></label>
-          <input class="input" id="biz-search" type="text" placeholder="Search name, legal entity, address, NAICS…" autocomplete="off" />
-          <div class="search-results" id="search-results"></div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.4rem;">
-          <span style="font-size:0.76rem; font-weight:700; color:var(--text-secondary);">Applicant Queue (<span id="selected-count">0</span> selected)</span>
-          <button class="btn" id="reset-queue-btn" style="padding:0.2rem 0.5rem; font-size:0.72rem;">Reset Sample</button>
-        </div>
-        <div class="queue-list" id="queue-list"></div>
-
-        <button class="btn btn-primary" id="run-eval-btn" style="width:100%; justify-content:center; margin-top:0.9rem; padding:0.6rem;">
-          Update Friday Grant Memo
-        </button>
       </div>
-    </aside>
 
-    <!-- Main Panel: The 7-Section Friday Grant Memo -->
-    <section id="memo-panel">
-      <div id="status-banner" class="loading-banner">
-        <div class="spinner"></div>
-        <span>Traversing BigQuery Property Graph (<span class="mono">a4i_econ.LocalEconomy</span>) and auditing corridor equity…</span>
-      </div>
-      <div id="error-banner" class="callout callout-red" style="display:none; margin-bottom:1rem;"></div>
+      <!-- Clean 3-Tab Navigation -->
+      <nav class="nav-tabs no-print" aria-label="Grant Memo Sections">
+        <button class="nav-tab active" data-pane="pane-overview">1. Executive Memo &amp; Decisions</button>
+        <button class="nav-tab" data-pane="pane-graph">2. Supply Cascade &amp; Graph Traversal</button>
+        <button class="nav-tab" data-pane="pane-equity">3. Equity Audit &amp; Anchor Risk</button>
+      </nav>
 
-      <div id="memo-content" style="display:none;">
-        <!-- Masthead -->
-        <div class="card memo-header">
-          <div class="memo-header-top">
-            <div>
-              <div class="section-kicker">Friday Grant Decision Memo · SF Office of Economic &amp; Workforce Development</div>
-              <h2 class="memo-title" id="memo-corridor-title">Emergency Micro-Grant Recommendation</h2>
-              <div style="font-size:0.84rem; color:var(--muted);" id="memo-subtitle"></div>
-            </div>
-            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-              <span class="pill pill-green mono" id="pill-budget-status">$50,000 / $50,000 Allocated</span>
-              <span class="pill pill-blue mono">GQL Depth: 1–2 Hops</span>
-            </div>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="kpi-box">
-              <div class="kpi-label">Total Allocated</div>
-              <div class="kpi-val mono" id="kpi-allocated">$50,000</div>
-              <div class="kpi-sub" id="kpi-grantees-sub">4 independent grantees</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-label">Downstream Protected</div>
-              <div class="kpi-val mono" id="kpi-protected">0</div>
-              <div class="kpi-sub">Unique corridor businesses (1–2 hops)</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-label">Funded Tract Poverty</div>
-              <div class="kpi-val mono" id="kpi-poverty">—</div>
-              <div class="kpi-sub" id="kpi-poverty-vs">vs. corridor baseline</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-label">Enterprise Hubs Blocked</div>
-              <div class="kpi-val mono" id="kpi-rejected">0</div>
-              <div class="kpi-sub">Anti-hub DBA + legal_name screen</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 1: Recommended Allocation -->
+      <!-- TAB 1: Executive Memo & Decisions -->
+      <div class="tab-pane active" id="pane-overview">
         <div class="card">
           <div class="section-kicker">Section 1 · Recommended Allocation</div>
           <h3 class="section-title">Which Business, Where, and How Much</h3>
@@ -754,11 +409,34 @@
           </div>
         </div>
 
-        <!-- Section 3 (Shown Visually) + Section 2 (Named Cascade Table) -->
+        <div class="card">
+          <div class="section-kicker">Section 4 · Comparative Judgment</div>
+          <h3 class="section-title">Why These &amp; Not the Runner-Up (and Rejected Corporate Hubs)</h3>
+          <div class="grid-3" id="comparison-grid"></div>
+        </div>
+
+        <div class="grid-2" style="margin-top:1.1rem;">
+          <div class="card" style="margin-top:0;">
+            <div class="section-kicker">Section 5 · Counterfactual Assumption</div>
+            <h3 class="section-title">What Does the Grant Change?</h3>
+            <div class="callout callout-blue" id="counterfactual-base" style="margin-bottom:0.75rem;"></div>
+            <div id="sensitivity-grid" style="display:flex; flex-direction:column; gap:0.65rem;"></div>
+          </div>
+          <div class="card" style="margin-top:0;">
+            <div class="section-kicker">Section 6 · Honest Evidence &amp; Blindspots</div>
+            <h3 class="section-title">Provenance, Hygiene &amp; Unapplied SBA</h3>
+            <div class="callout callout-amber" id="provenance-banner" style="margin-bottom:0.75rem;"></div>
+            <div id="limitations-grid" style="display:flex; flex-direction:column; gap:0.65rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Supply Cascade & Graph Traversal -->
+      <div class="tab-pane" id="pane-graph">
         <div class="card">
           <div class="section-kicker">Section 2 &amp; Section 3 · The Traversal Itself (Shown) &amp; Named Cascade</div>
           <h3 class="section-title">Actual 1-Hop &amp; 2-Hop BigQuery Property Graph Traversal</h3>
-          <p class="section-desc">Select a funded supply-cascade grantee below to inspect its focused multi-hop subgraph (top 1-hop and 2-hop paths — never a full-corridor hairball) and exact path intensities.</p>
+          <p class="section-desc">Focused multi-hop subgraph (top 1-hop and 2-hop paths) for each funded supply-cascade grantee.</p>
 
           <div class="tabs no-print" id="grantee-tabs"></div>
 
@@ -796,39 +474,15 @@
             </table>
           </div>
         </div>
+      </div>
 
-        <!-- Section 4: Why These & Not the Runner-Up (and Rejected Hubs) -->
-        <div class="card">
-          <div class="section-kicker">Section 4 · Comparative Judgment</div>
-          <h3 class="section-title">Why These &amp; Not the Runner-Up (and Rejected Corporate Hubs)</h3>
-          <p class="section-desc">A grant recommendation is only as defensible as the alternatives it declines. Below is the exact contrast against high-overlap peers, independent runner-ups, and high-centrality enterprise hubs.</p>
-          <div class="grid-3" id="comparison-grid"></div>
-        </div>
-
-        <!-- Section 5: Counterfactual Assumption & Sensitivity -->
-        <div class="card">
-          <div class="section-kicker">Section 5 · Counterfactual Assumption &amp; Sensitivity</div>
-          <h3 class="section-title">What Does the Grant Money Actually Change?</h3>
-          <div class="callout callout-blue" id="counterfactual-base" style="margin-bottom:0.9rem;"></div>
-          <div class="grid-2" id="sensitivity-grid"></div>
-        </div>
-
-        <!-- Section 6: Honest Evidence, Limitations & Unapplied Dependencies -->
-        <div class="card">
-          <div class="section-kicker">Section 6 · Honest Evidence &amp; Limitations</div>
-          <h3 class="section-title">One-Line Provenance, Registry Hygiene &amp; Unapplied SBA Dependencies</h3>
-          <div class="callout callout-amber" id="provenance-banner" style="margin-bottom:0.9rem; font-weight:500;"></div>
-          <div class="grid-2" id="limitations-grid"></div>
-        </div>
-
-        <!-- Section 7: Neighborhood Demographics & Equity Audit -->
+      <!-- TAB 3: Equity Audit & Anchor Risk -->
+      <div class="tab-pane" id="pane-equity">
         <div class="card">
           <div class="section-kicker">Section 7 · Neighborhood Demographics &amp; Equity Audit</div>
           <h3 class="section-title">Who the Neighborhood Is — &amp; Did Funding Follow Need or BEA Edge Density?</h3>
           <p class="section-desc" id="equity-verdict-text"></p>
-
           <div id="equity-bars" style="margin-bottom:1.1rem;"></div>
-
           <div class="table-wrap">
             <table>
               <thead>
@@ -852,7 +506,6 @@
           <div style="font-size:0.75rem; color:var(--muted); margin-top:0.6rem;" id="tract-validation-note"></div>
         </div>
 
-        <!-- Bonus Section: Anchor Closure Footfall + Backward Supply Traversal -->
         <div class="card">
           <div class="section-kicker">Bonus Multi-Direction Traversal · Anchor-Closure Footfall Risk</div>
           <h3 class="section-title">What If a Major Employer Block Closes? (<span class="mono">DrawsFootfall → &lt;-[:Supplies]-</span>)</h3>
@@ -871,31 +524,78 @@
           </div>
         </div>
       </div>
-    </section>
+    </div>
   </main>
 
-  <!-- Live Gemini 4 Neon ADK Chat Drawer -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
-  <aside class="chat-drawer" id="chat-drawer" aria-label="Gemini 4 Neon ADK Advisor">
+
+  <!-- Left Slide-Over Drawer: Queue & Budget Controls -->
+  <aside class="drawer drawer-left" id="queue-drawer" aria-label="Edit Queue and Budget">
+    <div class="drawer-header">
+      <div>
+        <div style="font-weight:700; font-size:0.95rem;">Relief Budget &amp; Queue</div>
+        <div style="font-size:0.74rem; color:var(--muted);">Customize applicants or sensitivity assumptions</div>
+      </div>
+      <button class="btn" id="close-queue-btn">Close</button>
+    </div>
+    <div class="drawer-body">
+      <div class="field">
+        <label for="budget-input"><span>Total Relief Budget (USD)</span></label>
+        <input class="input mono" id="budget-input" type="number" min="5000" max="500000" step="5000" value="50000" />
+      </div>
+      <div class="field">
+        <label for="lift-slider">
+          <span>Counterfactual Survival Lift / $10k</span>
+          <span class="mono" id="lift-value">+18 pp</span>
+        </label>
+        <input id="lift-slider" type="range" min="9" max="36" step="3" value="18" style="width:100%; accent-color: var(--accent);" />
+        <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--muted);" class="mono">
+          <span>+9 pp (0.5×)</span><span>+18 pp (Base)</span><span>+36 pp (2.0×)</span>
+        </div>
+      </div>
+      <div class="field">
+        <label style="display:flex; align-items:center; gap:0.5rem; font-weight:500; cursor:pointer;">
+          <input type="checkbox" id="carveout-toggle" checked style="accent-color: var(--accent);" />
+          <span>Reserve $10k BEA-Blindspot Equity Carve-Out</span>
+        </label>
+      </div>
+      <div class="field search-dropdown">
+        <label for="biz-search"><span>Add Business from Corridor</span></label>
+        <input class="input" id="biz-search" type="text" placeholder="Search name, legal entity, address, NAICS…" autocomplete="off" />
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.4rem;">
+        <span style="font-size:0.76rem; font-weight:700; color:var(--text-secondary);">Selected Applicants</span>
+        <button class="btn" id="reset-queue-btn" style="padding:0.2rem 0.5rem; font-size:0.72rem;">Reset Sample</button>
+      </div>
+      <div class="queue-list" id="queue-list"></div>
+      <button class="btn btn-primary" id="run-eval-btn" style="width:100%; justify-content:center; margin-top:0.9rem; padding:0.6rem;">
+        Update Friday Grant Memo
+      </button>
+    </div>
+  </aside>
+
+  <!-- Right Slide-Over Drawer: Streaming Gemini 4 Neon ADK Chat -->
+  <aside class="drawer drawer-right" id="chat-drawer" aria-label="Gemini 4 Neon ADK Advisor">
     <div class="drawer-header">
       <div>
         <div style="font-weight:700; font-size:0.95rem;">Gemini 4 Neon ADK Advisor</div>
-        <div style="font-size:0.74rem; color:var(--muted);">Live ADK Agent · BigQuery Property Graph + BigQuery MCP</div>
+        <div style="font-size:0.74rem; color:var(--muted);">Streaming ADK Agent · Context-Aware + Live GQL &amp; BigQuery MCP</div>
       </div>
       <button class="btn" id="close-chat-btn">Close</button>
     </div>
     <div class="chat-messages" id="chat-messages">
       <div class="msg msg-agent">
-        <strong>Ready for your Friday briefing.</strong> Ask any follow-up question — I execute live BigQuery Property Graph (GQL) traversals and Google-managed BigQuery MCP queries directly against the active corridor.
+        <strong>Ready for your Friday briefing.</strong> Follow-up questions reuse your active memo context for fast answers, or ask me to run live BigQuery MCP / GQL queries.
       </div>
     </div>
     <div class="drawer-presets">
-      <button class="btn preset-btn" data-prompt="Verify all raw SBA 7(a) loan records and charge-offs in a4i_econ.borrowed_from via BigQuery MCP and flag any unapplied borrowers." style="font-size:0.74rem;">Verify SBA Loans (MCP)</button>
-      <button class="btn preset-btn" data-prompt="Run trace_anchor_footfall_cascade for the largest employer blocks and explain which upstream suppliers get hit backward via Supplies edges." style="font-size:0.74rem;">Anchor Closure Risk</button>
-      <button class="btn preset-btn" data-prompt="Draft the full narrative Friday Grant Memo for today's sample queue with all 7 required sections." style="font-size:0.74rem;">Full Narrative Memo</button>
+      <button class="btn preset-btn" data-prompt="Why did we reject Primo and Propark Mobility, and why not fund the runner-ups instead?" style="font-size:0.73rem;">Why Not Hubs / Runner-Ups?</button>
+      <button class="btn preset-btn" data-prompt="Verify raw SBA 7(a) loans in a4i_econ.borrowed_from via BigQuery MCP." style="font-size:0.73rem;">Verify SBA (MCP)</button>
+      <button class="btn preset-btn" data-prompt="Explain the anchor-closure footfall risk for our top employer blocks." style="font-size:0.73rem;">Anchor Closure Risk</button>
     </div>
     <form class="drawer-form" id="chat-form">
-      <input class="input" id="chat-input" type="text" placeholder="Ask about a business, runner-up, SBA loan, or budget split…" required />
+      <input class="input" id="chat-input" type="text" placeholder="Ask about a grantee, runner-up, SBA loan, or budget…" required />
       <button class="btn btn-primary" type="submit" id="chat-send-btn">Send</button>
     </form>
   </aside>
@@ -913,37 +613,40 @@
     const fmtUSD = (v) => "$" + Number(v || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+    // Top-level workspace tabs
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        $(tab.dataset.pane).classList.add("active");
+      });
+    });
+
     // Dark mode toggle
     $("theme-toggle").addEventListener("click", () => {
       const dark = document.documentElement.classList.toggle("dark");
       $("theme-toggle").textContent = dark ? "Light Mode" : "Dark Mode";
-      if (STATE.evalData && STATE.activeGranteeId) {
-        renderCascadeSection(STATE.activeGranteeId);
-      }
+      if (STATE.evalData && STATE.activeGranteeId) renderCascadeSection(STATE.activeGranteeId);
     });
 
-    // Lift slider label
-    $("lift-slider").addEventListener("input", (e) => {
-      $("lift-value").textContent = `+${e.target.value} pp`;
-    });
+    $("lift-slider").addEventListener("input", (e) => { $("lift-value").textContent = `+${e.target.value} pp`; });
 
-    // Chat drawer controls
-    const openDrawer = () => {
-      $("chat-drawer").classList.add("open");
-      $("drawer-backdrop").classList.add("open");
-    };
-    const closeDrawer = () => {
+    // Drawer controls
+    function closeAllDrawers() {
+      $("queue-drawer").classList.remove("open");
       $("chat-drawer").classList.remove("open");
       $("drawer-backdrop").classList.remove("open");
-    };
-    $("open-chat-btn").addEventListener("click", openDrawer);
-    $("close-chat-btn").addEventListener("click", closeDrawer);
-    $("drawer-backdrop").addEventListener("click", closeDrawer);
+    }
+    $("open-queue-btn").addEventListener("click", () => { closeAllDrawers(); $("queue-drawer").classList.add("open"); $("drawer-backdrop").classList.add("open"); });
+    $("open-chat-btn").addEventListener("click", () => { closeAllDrawers(); $("chat-drawer").classList.add("open"); $("drawer-backdrop").classList.add("open"); });
+    $("close-queue-btn").addEventListener("click", closeAllDrawers);
+    $("close-chat-btn").addEventListener("click", closeAllDrawers);
+    $("drawer-backdrop").addEventListener("click", closeAllDrawers);
 
     function renderQueueList() {
-      const list = $("queue-list");
       $("selected-count").textContent = String(STATE.selectedIds.size);
-      list.innerHTML = STATE.queueItems.map((b) => {
+      $("queue-list").innerHTML = STATE.queueItems.map((b) => {
         const checked = STATE.selectedIds.has(b.business_id) ? "checked" : "";
         const badges = [];
         if (b.has_sba) badges.push(`<span class="pill pill-amber" style="padding:0.05rem 0.35rem; font-size:0.65rem;">SBA</span>`);
@@ -961,7 +664,7 @@
         `;
       }).join("");
 
-      list.querySelectorAll("input[type=checkbox]").forEach((cb) => {
+      $("queue-list").querySelectorAll("input[type=checkbox]").forEach((cb) => {
         cb.addEventListener("change", (e) => {
           const bid = e.target.dataset.bid;
           if (e.target.checked) STATE.selectedIds.add(bid);
@@ -971,55 +674,41 @@
       });
     }
 
-    // Search corridor businesses to add to queue
     let searchTimer = null;
     $("biz-search").addEventListener("input", (e) => {
       clearTimeout(searchTimer);
       const q = e.target.value.trim();
       const box = $("search-results");
-      if (q.length < 2) {
-        box.classList.remove("open");
-        return;
-      }
+      if (q.length < 2) { box.classList.remove("open"); return; }
       searchTimer = setTimeout(async () => {
         try {
           const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=10`);
           const data = await res.json();
-          if (!data.businesses || !data.businesses.length) {
-            box.innerHTML = `<div class="search-result-item" style="color:var(--muted);">No matching businesses found.</div>`;
-          } else {
-            box.innerHTML = data.businesses.map((b) => `
+          box.innerHTML = (!data.businesses || !data.businesses.length)
+            ? `<div class="search-result-item" style="color:var(--muted);">No matching businesses found.</div>`
+            : data.businesses.map((b) => `
               <div class="search-result-item" data-biz='${esc(JSON.stringify(b))}'>
                 <div style="font-weight:600;">${esc(b.name)} <span class="mono" style="font-size:0.7rem; color:var(--muted);">(${esc(b.naics4)})</span></div>
                 <div style="font-size:0.72rem; color:var(--muted);">${esc(b.legal_name || "")} · ${esc(b.address)}</div>
-              </div>
-            `).join("");
-            box.querySelectorAll(".search-result-item[data-biz]").forEach((el) => {
-              el.addEventListener("click", () => {
-                const b = JSON.parse(el.dataset.biz);
-                if (!STATE.queueItems.some((x) => x.business_id === b.business_id)) {
-                  STATE.queueItems.unshift({
-                    business_id: b.business_id,
-                    name: b.name,
-                    legal_name: b.legal_name,
-                    address: b.address,
-                    naics4: b.naics4,
-                    exposed_2hop: b.direct_supply_buyers || 0,
-                    has_sba: (b.sba_loan_count || 0) > 0,
-                    tract_poverty_pct: b.tract_poverty_pct,
-                  });
-                }
-                STATE.selectedIds.add(b.business_id);
-                renderQueueList();
-                $("biz-search").value = "";
-                box.classList.remove("open");
-              });
+              </div>`).join("");
+          box.querySelectorAll(".search-result-item[data-biz]").forEach((el) => {
+            el.addEventListener("click", () => {
+              const b = JSON.parse(el.dataset.biz);
+              if (!STATE.queueItems.some((x) => x.business_id === b.business_id)) {
+                STATE.queueItems.unshift({
+                  business_id: b.business_id, name: b.name, legal_name: b.legal_name,
+                  address: b.address, naics4: b.naics4, exposed_2hop: b.direct_supply_buyers || 0,
+                  has_sba: (b.sba_loan_count || 0) > 0, tract_poverty_pct: b.tract_poverty_pct,
+                });
+              }
+              STATE.selectedIds.add(b.business_id);
+              renderQueueList();
+              $("biz-search").value = "";
+              box.classList.remove("open");
             });
-          }
+          });
           box.classList.add("open");
-        } catch (err) {
-          console.error(err);
-        }
+        } catch (err) { console.error(err); }
       }, 250);
     });
     document.addEventListener("click", (e) => {
@@ -1045,29 +734,26 @@
 
     async function runEvaluation() {
       const ids = Array.from(STATE.selectedIds);
-      if (!ids.length) {
-        showError("Select at least one applicant in the queue to evaluate.");
-        return;
-      }
+      if (!ids.length) { showError("Select at least one applicant in the queue to evaluate."); return; }
       setLoading(true, "Executing multi-hop GQL traversals, anti-hub screening, and corridor equity audit…");
       $("run-eval-btn").disabled = true;
       try {
-        const body = {
-          business_ids: ids,
-          total_budget: Number($("budget-input").value || 50000),
-          assume_survival_lift_per_10k: Number($("lift-slider").value || 18) / 100,
-          max_hops: 2,
-          reserve_equity_carveout: $("carveout-toggle").checked,
-        };
         const res = await fetch("/api/evaluate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          body: JSON.stringify({
+            business_ids: ids,
+            total_budget: Number($("budget-input").value || 50000),
+            assume_survival_lift_per_10k: Number($("lift-slider").value || 18) / 100,
+            max_hops: 2,
+            reserve_equity_carveout: $("carveout-toggle").checked,
+          }),
         });
         if (!res.ok) throw new Error(await res.text());
         STATE.evalData = await res.json();
         renderMemo(STATE.evalData);
         setLoading(false);
+        closeAllDrawers();
       } catch (err) {
         showError(`Evaluation failed: ${err.message}`);
       } finally {
@@ -1081,7 +767,6 @@
       if (text) $("status-banner").querySelector("span").textContent = text;
       if (!isLoading && STATE.evalData) $("memo-content").style.display = "block";
     }
-
     function showError(msg) {
       $("status-banner").style.display = "none";
       $("error-banner").textContent = msg;
@@ -1094,7 +779,6 @@
       const anchor = payload.anchor_cascade;
       const portfolio = ev.recommended_portfolio || [];
 
-      // Masthead & KPIs
       $("corridor-pill").textContent = ev.corridor;
       $("memo-corridor-title").textContent = `${ev.corridor} — Emergency Micro-Grant Decision Memo`;
       $("memo-subtitle").textContent = `Evaluated ${ev.all_applicants_ranked.length} applicants against ${ev.corridor_total_businesses} registered corridor businesses · Current Relief Cycle`;
@@ -1109,7 +793,6 @@
       $("kpi-poverty").textContent = granteeCohort.avg_poverty_pct != null ? `${granteeCohort.avg_poverty_pct}%` : "—";
       $("kpi-poverty-vs").textContent = `vs. ${baselineCohort.avg_poverty_pct ?? "—"}% corridor baseline`;
 
-      // Section 1: Allocation Table
       const totalAmt = ev.total_allocated_usd || 1;
       $("allocation-tbody").innerHTML = portfolio.map((p) => {
         const isCarveout = p.allocation_track === "equity_carveout_bea_blindspot";
@@ -1117,8 +800,7 @@
           ? `<span class="pill pill-green">Equity Carve-Out</span>`
           : `<span class="pill pill-blue">Supply Cascade</span>`;
         const legalSub = p.legal_name && p.legal_name.toLowerCase() !== p.name.toLowerCase()
-          ? `<div style="font-size:0.74rem; color:var(--muted);">Legal: ${esc(p.legal_name)}</div>`
-          : "";
+          ? `<div style="font-size:0.74rem; color:var(--muted);">Legal: ${esc(p.legal_name)}</div>` : "";
         return `
           <tr>
             <td><strong>${esc(p.name)}</strong>${legalSub}</td>
@@ -1128,18 +810,15 @@
             <td class="num mono">${isCarveout ? "Leaf (0 B2B)" : `${p.newly_covered_downstream_businesses} new / ${p.total_exposed_businesses} tot`}</td>
             <td class="num mono">${p.tract_poverty_pct}%</td>
             <td class="num mono"><strong>${fmtUSD(p.recommended_grant_usd)}</strong> <span style="color:var(--muted); font-size:0.74rem;">(${Math.round(100 * p.recommended_grant_usd / totalAmt)}%)</span></td>
-          </tr>
-        `;
+          </tr>`;
       }).join("") + `
         <tr class="total-row">
           <td colspan="4">Total Recommended Allocation (${ev.unallocated_budget_usd ? fmtUSD(ev.unallocated_budget_usd) + " unallocated" : "$0 unallocated"})</td>
           <td class="num mono">${ev.total_unique_downstream_businesses_protected} unique</td>
           <td class="num mono">${granteeCohort.avg_poverty_pct ?? "—"}% avg</td>
           <td class="num mono">${fmtUSD(ev.total_allocated_usd)} (100%)</td>
-        </tr>
-      `;
+        </tr>`;
 
-      // Section 2 & 3: Grantee Tabs + Interactive SVG Traversal
       const cascadeGrantees = portfolio.filter((p) => p.allocation_track === "supply_cascade_protection");
       const tabs = $("grantee-tabs");
       if (cascadeGrantees.length) {
@@ -1147,8 +826,7 @@
         tabs.innerHTML = cascadeGrantees.map((p, idx) => `
           <button class="tab-btn ${idx === 0 ? "active" : ""}" data-bid="${esc(p.business_id)}">
             #${idx + 1} ${esc(p.name)} (${fmtUSD(p.recommended_grant_usd)})
-          </button>
-        `).join("");
+          </button>`).join("");
         tabs.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             tabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -1164,11 +842,8 @@
         $("cascade-tbody").innerHTML = "";
       }
 
-      // Section 4: Why These & Not Runner-Up / Rejected Hubs
       const skipped = ev.skipped_high_overlap_applicants || [];
-      const runners = (ev.unfunded_independent_runners_up || []).filter(
-        (r) => !skipped.some((s) => s.business_id === r.business_id)
-      );
+      const runners = (ev.unfunded_independent_runners_up || []).filter((r) => !skipped.some((s) => s.business_id === r.business_id));
       const hubs = ev.rejected_enterprise_hubs || [];
 
       $("comparison-grid").innerHTML = `
@@ -1178,23 +853,21 @@
             <div style="margin-bottom:0.65rem; font-size:0.81rem;">
               <div><strong>${esc(s.name)}</strong> <span class="pill pill-amber mono" style="font-size:0.68rem;">${s.max_jaccard_overlap_pct}% overlap</span></div>
               <div style="color:var(--muted); margin-top:0.2rem;">${esc(s.reason_not_funded)}</div>
-            </div>
-          `).join("") : `<div style="font-size:0.81rem; color:var(--muted);">No eligible applicants exceeded the 60% overlap threshold in this queue — all funded supply grantees protect distinct downstream buyers.</div>`}
+            </div>`).join("") : `<div style="font-size:0.81rem; color:var(--muted);">No eligible applicants exceeded the 60% overlap threshold — all funded supply grantees protect distinct downstream buyers.</div>`}
         </div>
         <div class="subcard">
           <h4>Unfunded Independent Runner-Ups (${runners.length})</h4>
           ${runners.slice(0, 4).map((r) => `
-            <div style="margin-bottom:0.6rem; font-size:0.81rem; padding-bottom:0.5rem; border-bottom:1px solid var(--border);">
+            <div style="margin-bottom:0.55rem; font-size:0.81rem; padding-bottom:0.45rem; border-bottom:1px solid var(--border);">
               <div style="display:flex; justify-content:space-between; gap:0.4rem;">
                 <strong>${esc(r.name)}</strong>
-                <span class="mono" style="font-size:0.74rem; color:var(--muted);">NAICS ${esc(r.naics4)}</span>
+                <span class="mono" style="font-size:0.73rem; color:var(--muted);">NAICS ${esc(r.naics4)}</span>
               </div>
-              <div class="mono" style="font-size:0.74rem; color:var(--muted); margin-top:0.15rem;">
-                ${r.is_leaf_node ? "Leaf retail (0 B2B edges)" : `${r.newly_covered_if_added} newly covered (${r.total_exposed_businesses} tot) · score ${r.expected_cascade_protected_per_10k}`}
+              <div class="mono" style="font-size:0.73rem; color:var(--muted); margin-top:0.15rem;">
+                ${r.is_leaf_node ? "Leaf retail (0 B2B edges)" : `${r.newly_covered_if_added} new (${r.total_exposed_businesses} tot) · score ${r.expected_cascade_protected_per_10k}`}
                 ${r.applicant_sba_usd > 0 ? ` · SBA ${fmtUSD(r.applicant_sba_usd)}` : ""}
               </div>
-            </div>
-          `).join("") || `<div style="font-size:0.81rem; color:var(--muted);">No unfunded independent runner-ups.</div>`}
+            </div>`).join("") || `<div style="font-size:0.81rem; color:var(--muted);">No unfunded independent runner-ups.</div>`}
         </div>
         <div class="subcard">
           <h4>Rejected Corporate / Chain Hubs (${hubs.length})</h4>
@@ -1203,49 +876,32 @@
               <div><strong>${esc(h.name)}</strong> <span class="pill pill-red mono" style="font-size:0.68rem;">${h.total_exposed_businesses} exp</span></div>
               <div class="mono" style="font-size:0.72rem; color:var(--muted);">Legal: ${esc(h.legal_name || h.name)} · NAICS ${esc(h.naics4)}</div>
               <div style="color:var(--text-secondary); margin-top:0.2rem;">${esc(h.reason_excluded)}</div>
-            </div>
-          `).join("") : `<div style="font-size:0.81rem; color:var(--muted);">No corporate hubs in the selected queue.</div>`}
-        </div>
-      `;
+            </div>`).join("") : `<div style="font-size:0.81rem; color:var(--muted);">No corporate hubs in the selected queue.</div>`}
+        </div>`;
 
-      // Section 5: Counterfactual Sensitivity
       const sens = ev.counterfactual_sensitivity || {};
-      $("counterfactual-base").innerHTML = `<strong>Explicit Counterfactual Assumption:</strong> ${esc(sens.base_assumption || "")}`;
+      $("counterfactual-base").innerHTML = `<strong>Assumption:</strong> ${esc(sens.base_assumption || "")}`;
       $("sensitivity-grid").innerHTML = `
-        <div class="subcard">
-          <h4>0.5× Half-Lift Sensitivity</h4>
-          <div style="font-size:0.82rem; color:var(--text-secondary);">${esc(sens.half_lift_scenario || "")}</div>
-        </div>
-        <div class="subcard">
-          <h4>2.0× Double-Lift Sensitivity</h4>
-          <div style="font-size:0.82rem; color:var(--text-secondary);">${esc(sens.double_lift_scenario || "")}</div>
-        </div>
-      `;
+        <div class="subcard"><h4>0.5× Half-Lift Sensitivity</h4><div style="font-size:0.81rem; color:var(--text-secondary);">${esc(sens.half_lift_scenario || "")}</div></div>
+        <div class="subcard"><h4>2.0× Double-Lift Sensitivity</h4><div style="font-size:0.81rem; color:var(--text-secondary);">${esc(sens.double_lift_scenario || "")}</div></div>`;
 
-      // Section 6: Provenance, Hygiene, Blindspots & Unapplied SBA
       $("provenance-banner").textContent = ev.data_provenance || "";
       const dup = ev.registry_duplicate_hygiene || {};
       const unappliedSba = ev.unapplied_corridor_sba_businesses || [];
       $("limitations-grid").innerHTML = `
         <div class="subcard">
-          <h4>Registry Hygiene &amp; Model Blindspots (Notebook §11)</h4>
-          <p style="font-size:0.81rem; margin:0 0 0.5rem 0; color:var(--text-secondary);">${esc(dup.note || "")}</p>
-          <p style="font-size:0.81rem; margin:0; color:var(--muted);"><strong>Scoring transparency:</strong> ${esc(ev.scoring_note || "")}</p>
+          <h4>Registry Hygiene (Notebook §11)</h4>
+          <div style="font-size:0.81rem; color:var(--text-secondary);">${esc(dup.note || "")}</div>
         </div>
         <div class="subcard">
           <h4>Unapplied Corridor SBA 7(a) Borrowers (${unappliedSba.length})</h4>
-          ${unappliedSba.length ? unappliedSba.map((u) => `
-            <div style="font-size:0.8rem; margin-bottom:0.45rem; padding-bottom:0.4rem; border-bottom:1px solid var(--border);">
+          ${unappliedSba.slice(0, 4).map((u) => `
+            <div style="font-size:0.79rem; margin-bottom:0.4rem;">
               <strong>${esc(u.name)}</strong> <span class="mono" style="color:var(--amber);">${fmtUSD(u.sba_total_approval_usd)}</span>
-              <div class="mono" style="font-size:0.72rem; color:var(--muted);">
-                ${esc(u.address)} · NAICS ${esc(u.naics4)} · ${u.sba_loans} loan(s) · ${u.any_charged_off ? "CHARGED OFF" : "0 charge-offs"} · ${u.footfall_workers} footfall workers
-              </div>
-            </div>
-          `).join("") : `<div style="font-size:0.81rem; color:var(--muted);">All corridor SBA-loaned businesses are already in the applicant queue.</div>`}
-        </div>
-      `;
+              <span class="mono" style="font-size:0.71rem; color:var(--muted);">· ${esc(u.address)} · ${u.any_charged_off ? "CHARGED OFF" : "0 charge-offs"}</span>
+            </div>`).join("") || `<div style="font-size:0.81rem; color:var(--muted);">All corridor SBA borrowers are in the queue.</div>`}
+        </div>`;
 
-      // Section 7: Equity Audit
       $("equity-verdict-text").textContent = audit.structural_bias_finding || "";
       $("tract-validation-note").textContent = audit.tract_data_validation_note || "";
       const cohorts = audit.cohort_comparison || [];
@@ -1257,19 +913,18 @@
         ["pct_retail", "Retail", "#d97706"],
         ["pct_other_sectors", "Other", "#71717a"],
       ];
-      const legendHtml = `<div style="display:flex; gap:0.85rem; flex-wrap:wrap; font-size:0.74rem; margin-bottom:0.65rem; color:var(--text-secondary);">` +
-        sectorColors.map(([, lbl, col]) => `<span><span class="dot" style="background:${col};"></span>${lbl}</span>`).join("") + `</div>`;
-      $("equity-bars").innerHTML = legendHtml + cohorts.map((c) => `
-        <div class="bar-row">
-          <div class="bar-label">
-            <span>${esc(c.cohort.replace(/^\d+_/, "").replace(/_/g, " "))} (n=${c.business_count})</span>
-            <span class="mono" style="color:var(--muted);">Poverty ${c.avg_poverty_pct}% · Retail ${c.pct_retail}%</span>
-          </div>
-          <div class="stacked-bar">
-            ${sectorColors.map(([k, lbl, col]) => `<div class="seg" style="width:${c[k] || 0}%; background:${col};" title="${lbl}: ${c[k] || 0}%"></div>`).join("")}
-          </div>
-        </div>
-      `).join("");
+      $("equity-bars").innerHTML = `<div style="display:flex; gap:0.85rem; flex-wrap:wrap; font-size:0.74rem; margin-bottom:0.65rem; color:var(--text-secondary);">` +
+        sectorColors.map(([, lbl, col]) => `<span><span class="dot" style="background:${col};"></span>${lbl}</span>`).join("") + `</div>` +
+        cohorts.map((c) => `
+          <div class="bar-row">
+            <div class="bar-label">
+              <span>${esc(c.cohort.replace(/^\d+_/, "").replace(/_/g, " "))} (n=${c.business_count})</span>
+              <span class="mono" style="color:var(--muted);">Poverty ${c.avg_poverty_pct}% · Retail ${c.pct_retail}%</span>
+            </div>
+            <div class="stacked-bar">
+              ${sectorColors.map(([k, lbl, col]) => `<div class="seg" style="width:${c[k] || 0}%; background:${col};" title="${lbl}: ${c[k] || 0}%"></div>`).join("")}
+            </div>
+          </div>`).join("");
 
       $("equity-tbody").innerHTML = cohorts.map((c) => `
         <tr>
@@ -1284,10 +939,8 @@
           <td class="num mono">${c.pct_other_services}%</td>
           <td class="num mono"><strong>${c.pct_retail}%</strong></td>
           <td class="num mono">${c.pct_other_sectors}%</td>
-        </tr>
-      `).join("");
+        </tr>`).join("");
 
-      // Bonus Anchor Closure Table
       $("anchor-semantics-note").textContent = anchor.edge_semantics_note || "";
       const apaths = anchor.sample_anchor_closure_paths || [];
       $("anchor-tbody").innerHTML = apaths.slice(0, 8).map((p) => `
@@ -1295,34 +948,27 @@
           <td class="mono" style="font-size:0.76rem;">${esc(p.path)}</td>
           <td>${esc(p.shop_name)}</td>
           <td><strong>${esc(p.upstream_supplier)}</strong></td>
-        </tr>
-      `).join("") || `<tr><td colspan="3" style="color:var(--muted);">No two-direction footfall→supply paths returned for top blocks.</td></tr>`;
+        </tr>`).join("") || `<tr><td colspan="3" style="color:var(--muted);">No two-direction footfall→supply paths returned for top blocks.</td></tr>`;
     }
 
     function renderCascadeSection(businessId) {
       const trace = (STATE.evalData.traces || {})[businessId];
       if (!trace) return;
-
       const summary = trace.gql_traversal_summary || {};
       const app = trace.applicant || {};
       const irrep = trace.supplier_irreplaceability || {};
       $("named-cascade-meta").textContent = `${summary.total_exposed_registrations || 0} registrations / ${summary.unique_exposed_business_names || 0} unique names · 1-hop: ${summary.exposed_1hop || 0} · 2-hop: ${summary.exposed_2hop || 0} · Σ mult: ${summary.total_multiplicative_exposure || 0}`;
 
-      // Sole-supplier / duplicate caveat box
       const caveats = [];
-      if (irrep.sole_supplier_caveat) {
-        caveats.push(`<div class="callout callout-amber" style="margin-bottom:0.5rem;">${esc(irrep.sole_supplier_caveat)}</div>`);
-      }
+      if (irrep.sole_supplier_caveat) caveats.push(`<div class="callout callout-amber" style="margin-bottom:0.5rem;">${esc(irrep.sole_supplier_caveat)}</div>`);
       if ((summary.duplicate_downstream_registrations || []).length) {
         caveats.push(`<div class="callout" style="font-size:0.8rem;"><strong>Duplicate downstream registrations deduplicated in chart:</strong> ${esc(summary.duplicate_downstream_registrations.slice(0, 6).join(", "))}</div>`);
       }
       $("grantee-caveat-box").innerHTML = caveats.join("");
 
-      // Named Cascade Table (top 6 1-hop + top 6 2-hop + any downstream SBA)
       const paths1 = (trace.top_1hop_paths || []).slice(0, 6);
       const paths2 = (trace.top_multihop_paths || []).slice(0, 6);
-      const combined = [...paths1, ...paths2];
-      $("cascade-tbody").innerHTML = combined.map((p) => `
+      $("cascade-tbody").innerHTML = [...paths1, ...paths2].map((p) => `
         <tr>
           <td><strong>${esc(p.exposed_name)}</strong> <span class="mono" style="font-size:0.72rem; color:var(--muted);">(${esc(p.exposed_naics4)})</span></td>
           <td class="mono">${p.hops}-hop</td>
@@ -1331,10 +977,7 @@
           <td class="num mono">${Number(p.multiplicative_exposure).toFixed(4)}</td>
           <td class="num mono">${Number(p.min_link_intensity).toFixed(4)}</td>
           <td>${p.exposed_sba_loans > 0 ? `<span class="pill pill-amber mono">${p.exposed_sba_loans} SBA (${fmtUSD(p.exposed_sba_approval_usd)})</span>` : `<span class="mono" style="font-size:0.75rem; color:var(--muted);">${p.exposed_tract_poverty_pct ?? "—"}% pov</span>`}</td>
-        </tr>
-      `).join("");
-
-      // Render Focused 3-Column SVG Traversal Graph (Seed -> 1-Hop -> 2-Hop)
+        </tr>`).join("");
       renderSvgGraph(app, paths1, paths2);
     }
 
@@ -1346,17 +989,12 @@
       const edgeCol = isDark ? "#3f3f46" : "#cbd5e1";
       const cardFill = isDark ? "#141418" : "#ffffff";
 
-      // Build clean column layout: Seed (x=30), 1-Hop intermediates + top 1-hop (x=330), 2-Hop (x=660)
       const hop1Map = new Map();
       paths1.slice(0, 6).forEach((p) => {
         hop1Map.set(p.exposed_name, {
-          name: p.exposed_name,
-          naics4: p.exposed_naics4,
-          intensity: p.edge_intensities,
-          sba: p.exposed_sba_loans > 0,
-          sbaUsd: p.exposed_sba_approval_usd,
-          metres: p.total_metres,
-          poverty: p.exposed_tract_poverty_pct,
+          name: p.exposed_name, naics4: p.exposed_naics4, intensity: p.edge_intensities,
+          sba: p.exposed_sba_loans > 0, sbaUsd: p.exposed_sba_approval_usd,
+          metres: p.total_metres, poverty: p.exposed_tract_poverty_pct,
         });
       });
 
@@ -1370,79 +1008,45 @@
           hop1Map.set(mid, { name: mid, naics4: "", intensity: ints[0] || "", sba: false, sbaUsd: 0, metres: null, poverty: null });
         }
         hop2Nodes.push({
-          mid,
-          name: dst,
-          naics4: p.exposed_naics4,
-          edge2: ints[1] || ints[0] || "",
-          mult: p.multiplicative_exposure,
-          sba: p.exposed_sba_loans > 0,
-          sbaUsd: p.exposed_sba_approval_usd,
-          metres: p.total_metres,
-          poverty: p.exposed_tract_poverty_pct,
+          mid, name: dst, naics4: p.exposed_naics4, edge2: ints[1] || ints[0] || "",
+          mult: p.multiplicative_exposure, sba: p.exposed_sba_loans > 0,
+          sbaUsd: p.exposed_sba_approval_usd, metres: p.total_metres, poverty: p.exposed_tract_poverty_pct,
         });
       });
 
       const hop1List = Array.from(hop1Map.values()).slice(0, 8);
-      const W = 960, H = 430;
-      const boxW = 215, boxH = 38;
+      const W = 960, H = 430, boxW = 215, boxH = 38;
       const seedPos = { x: 26, y: H / 2 - boxH / 2 };
-
-      const colY = (idx, total) => {
-        const usable = H - 48;
-        const step = usable / Math.max(total, 1);
-        return 24 + step * idx + (step - boxH) / 2;
-      };
+      const colY = (idx, total) => { const usable = H - 48; const step = usable / Math.max(total, 1); return 24 + step * idx + (step - boxH) / 2; };
 
       const hop1Pos = new Map();
       hop1List.forEach((n, i) => hop1Pos.set(n.name, { x: 345, y: colY(i, hop1List.length), data: n }));
-
-      const hop2Pos = [];
-      hop2Nodes.forEach((n, i) => hop2Pos.push({ x: 715, y: colY(i, hop2Nodes.length), data: n }));
-
+      const hop2Pos = hop2Nodes.map((n, i) => ({ x: 715, y: colY(i, hop2Nodes.length), data: n }));
       const trunc = (s, n = 23) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
-      let parts = [
-        `<defs>
-          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="${edgeCol}" />
-          </marker>
-        </defs>`
-      ];
+      let parts = [`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${edgeCol}" /></marker></defs>`];
 
-      // Edges: Seed -> 1-hop
       hop1Pos.forEach((p1) => {
-        const x1 = seedPos.x + boxW, y1 = seedPos.y + boxH / 2;
-        const x2 = p1.x, y2 = p1.y + boxH / 2;
-        const cx = (x1 + x2) / 2;
+        const x1 = seedPos.x + boxW, y1 = seedPos.y + boxH / 2, x2 = p1.x, y2 = p1.y + boxH / 2, cx = (x1 + x2) / 2;
         parts.push(`<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${edgeCol}" stroke-width="1.6" marker-end="url(#arr)" />`);
-        if (p1.data.intensity) {
-          parts.push(`<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono" fill="${mutedCol}">${esc(p1.data.intensity)}</text>`);
-        }
+        if (p1.data.intensity) parts.push(`<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono" fill="${mutedCol}">${esc(p1.data.intensity)}</text>`);
       });
 
-      // Edges: 1-hop -> 2-hop
       hop2Pos.forEach((p2) => {
         const src = hop1Pos.get(p2.data.mid);
         if (!src) return;
-        const x1 = src.x + boxW, y1 = src.y + boxH / 2;
-        const x2 = p2.x, y2 = p2.y + boxH / 2;
-        const cx = (x1 + x2) / 2;
+        const x1 = src.x + boxW, y1 = src.y + boxH / 2, x2 = p2.x, y2 = p2.y + boxH / 2, cx = (x1 + x2) / 2;
         parts.push(`<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${edgeCol}" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr)" />`);
-        if (p2.data.edge2) {
-          parts.push(`<text x="${(x1 + x2) / 2 + 8}" y="${(y1 + y2) / 2 - 3}" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono" fill="${mutedCol}">${esc(p2.data.edge2)}</text>`);
-        }
+        if (p2.data.edge2) parts.push(`<text x="${(x1 + x2) / 2 + 8}" y="${(y1 + y2) / 2 - 3}" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono" fill="${mutedCol}">${esc(p2.data.edge2)}</text>`);
       });
 
-      // Seed Node
       parts.push(`
         <g class="svg-node" data-tip="${esc(`SEED: ${seed.name} (${seed.legal_name || ""}) · ${seed.address} · NAICS ${seed.naics4}`)}">
           <rect x="${seedPos.x}" y="${seedPos.y - 6}" width="${boxW}" height="${boxH + 12}" rx="9" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5" />
           <text x="${seedPos.x + 12}" y="${seedPos.y + 13}" font-size="12" font-weight="700" fill="#ffffff">${esc(trunc(seed.name, 22))}</text>
           <text x="${seedPos.x + 12}" y="${seedPos.y + 30}" font-size="10" font-family="JetBrains Mono" fill="#dbeafe">SEED · NAICS ${esc(seed.naics4)}</text>
-        </g>
-      `);
+        </g>`);
 
-      // 1-Hop Nodes
       hop1Pos.forEach((p1) => {
         const stroke = p1.data.sba ? "#f59e0b" : "#0f766e";
         const tip = `1-HOP: ${p1.data.name}${p1.data.naics4 ? ` (NAICS ${p1.data.naics4})` : ""} · intensity ${p1.data.intensity}${p1.data.sba ? ` · SBA ${fmtUSD(p1.data.sbaUsd)}` : ""}${p1.data.metres ? ` · ${p1.data.metres}m` : ""}`;
@@ -1451,11 +1055,9 @@
             <rect x="${p1.x}" y="${p1.y}" width="${boxW}" height="${boxH}" rx="8" fill="${cardFill}" stroke="${stroke}" stroke-width="${p1.data.sba ? 2.2 : 1.5}" />
             <text x="${p1.x + 10}" y="${p1.y + 16}" font-size="11.2" font-weight="600" fill="${textCol}">${esc(trunc(p1.data.name, 23))}</text>
             <text x="${p1.x + 10}" y="${p1.y + 30}" font-size="9.5" font-family="JetBrains Mono" fill="${mutedCol}">1-hop${p1.data.naics4 ? " · " + esc(p1.data.naics4) : ""}${p1.data.sba ? " · SBA" : ""}</text>
-          </g>
-        `);
+          </g>`);
       });
 
-      // 2-Hop Nodes
       hop2Pos.forEach((p2) => {
         const stroke = p2.data.sba ? "#f59e0b" : "#64748b";
         const tip = `2-HOP via ${p2.data.mid}: ${p2.data.name} (NAICS ${p2.data.naics4}) · mult ${Number(p2.data.mult).toFixed(4)} · ${p2.data.metres}m`;
@@ -1464,32 +1066,47 @@
             <rect x="${p2.x}" y="${p2.y}" width="${boxW}" height="${boxH}" rx="8" fill="${cardFill}" stroke="${stroke}" stroke-width="${p2.data.sba ? 2.2 : 1.4}" />
             <text x="${p2.x + 10}" y="${p2.y + 16}" font-size="11" font-weight="600" fill="${textCol}">${esc(trunc(p2.data.name, 23))}</text>
             <text x="${p2.x + 10}" y="${p2.y + 30}" font-size="9.5" font-family="JetBrains Mono" fill="${mutedCol}">2-hop · mult ${Number(p2.data.mult).toFixed(4)}</text>
-          </g>
-        `);
+          </g>`);
       });
 
       svg.innerHTML = parts.join("");
-
-      // Hover tooltip
       const tipEl = $("graph-tooltip");
       const shell = svg.parentElement;
       svg.querySelectorAll(".svg-node").forEach((node) => {
-        node.addEventListener("mouseenter", () => {
-          tipEl.textContent = node.dataset.tip;
-          tipEl.style.display = "block";
-        });
+        node.addEventListener("mouseenter", () => { tipEl.textContent = node.dataset.tip; tipEl.style.display = "block"; });
         node.addEventListener("mousemove", (e) => {
           const rect = shell.getBoundingClientRect();
-          tipEl.style.left = Math.min(rect.width - 320, e.clientX - rect.left + 12) + "px";
+          tipEl.style.left = Math.min(rect.width - 330, e.clientX - rect.left + 12) + "px";
           tipEl.style.top = Math.max(45, e.clientY - rect.top - 10) + "px";
         });
-        node.addEventListener("mouseleave", () => {
-          tipEl.style.display = "none";
-        });
+        node.addEventListener("mouseleave", () => { tipEl.style.display = "none"; });
       });
     }
 
-    // Live Gemini 4 Neon ADK Chat
+    function compactUiContext() {
+      if (!STATE.evalData) return null;
+      const ev = STATE.evalData.evaluation;
+      return {
+        corridor: ev.corridor,
+        budget_usd: ev.total_budget_usd,
+        portfolio: (ev.recommended_portfolio || []).map((p) => ({
+          id: p.business_id, name: p.name, legal_name: p.legal_name, naics4: p.naics4,
+          track: p.allocation_track, usd: p.recommended_grant_usd, new_exp: p.newly_covered_downstream_businesses,
+        })),
+        rejected_hubs: (ev.rejected_enterprise_hubs || []).map((h) => ({ name: h.name, legal: h.legal_name, exp: h.total_exposed_businesses })),
+        runners_up: (ev.unfunded_independent_runners_up || []).slice(0, 4).map((r) => ({ name: r.name, naics4: r.naics4, new_exp: r.newly_covered_if_added, score: r.expected_cascade_protected_per_10k })),
+        unapplied_sba: (ev.unapplied_corridor_sba_businesses || []).map((u) => ({ name: u.name, usd: u.sba_total_approval_usd })),
+        equity_cohorts: (STATE.evalData.equity_audit?.cohort_comparison || []).map((c) => ({ cohort: c.cohort, n: c.business_count, pov: c.avg_poverty_pct, retail: c.pct_retail })),
+      };
+    }
+
+    const fmtMd = (raw) => esc(raw)
+      .replace(/^### (.*)$/gm, '<strong style="font-size:0.9rem; display:block; margin-top:0.5rem;">$1</strong>')
+      .replace(/^## (.*)$/gm, '<strong style="font-size:0.96rem; display:block; margin-top:0.6rem;">$1</strong>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code class="mono" style="font-size:0.78rem; padding:0.05rem 0.25rem; background:var(--surface); border-radius:4px;">$1</code>');
+
+    // Streaming SSE Chat
     async function sendChat(text) {
       const box = $("chat-messages");
       const userDiv = document.createElement("div");
@@ -1497,34 +1114,56 @@
       userDiv.textContent = text;
       box.appendChild(userDiv);
 
-      const pendingDiv = document.createElement("div");
-      pendingDiv.className = "msg msg-agent";
-      pendingDiv.innerHTML = `<div style="display:flex; align-items:center; gap:0.5rem;"><div class="spinner"></div><span>Running Gemini 4 Neon + BigQuery Property Graph / MCP tools…</span></div>`;
-      box.appendChild(pendingDiv);
+      const agentDiv = document.createElement("div");
+      agentDiv.className = "msg msg-agent";
+      agentDiv.innerHTML = `<div class="tool-trace"></div><div class="reply-body"><div style="display:flex; align-items:center; gap:0.5rem;"><div class="spinner"></div><span>Thinking with Gemini 4 Neon…</span></div></div>`;
+      box.appendChild(agentDiv);
       box.scrollTop = box.scrollHeight;
 
+      const traceEl = agentDiv.querySelector(".tool-trace");
+      const bodyEl = agentDiv.querySelector(".reply-body");
       $("chat-send-btn").disabled = true;
+
+      let replyText = "";
       try {
-        const res = await fetch("/api/chat", {
+        const res = await fetch("/api/chat/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session_id: STATE.sessionId }),
+          body: JSON.stringify({ message: text, session_id: STATE.sessionId, context: compactUiContext() }),
         });
         if (!res.ok) throw new Error(await res.text());
-        const data = await res.json();
-        STATE.sessionId = data.session_id;
 
-        const toolsHtml = (data.tool_calls || []).length
-          ? `<div class="tool-trace">${data.tool_calls.map((t) => `<span class="pill ${t.name.startsWith("bq_mcp") ? "pill-green" : "pill-blue"} mono" style="font-size:0.68rem;">${esc(t.name)}</span>`).join("")}</div>`
-          : "";
-        const fmtMd = (raw) => esc(raw)
-          .replace(/^### (.*)$/gm, '<strong style="font-size:0.9rem; display:block; margin-top:0.5rem;">$1</strong>')
-          .replace(/^## (.*)$/gm, '<strong style="font-size:0.96rem; display:block; margin-top:0.6rem;">$1</strong>')
-          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-          .replace(/`([^`]+)`/g, '<code class="mono" style="font-size:0.78rem; padding:0.05rem 0.25rem; background:var(--surface); border-radius:4px;">$1</code>');
-        pendingDiv.innerHTML = toolsHtml + `<div>${fmtMd(data.reply)}</div>`;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
+          for (const frame of frames) {
+            if (!frame.startsWith("data: ")) continue;
+            const evt = JSON.parse(frame.slice(6));
+            if (evt.type === "session") {
+              STATE.sessionId = evt.session_id;
+            } else if (evt.type === "tool_call") {
+              const cls = evt.name.startsWith("bq_mcp") ? "pill-green" : "pill-blue";
+              traceEl.insertAdjacentHTML("beforeend", `<span class="pill ${cls} mono" style="font-size:0.68rem;">${esc(evt.name)}</span>`);
+              box.scrollTop = box.scrollHeight;
+            } else if (evt.type === "text") {
+              if (evt.final) replyText = evt.text;
+              else replyText += evt.text;
+              bodyEl.innerHTML = fmtMd(replyText);
+              box.scrollTop = box.scrollHeight;
+            } else if (evt.type === "error") {
+              bodyEl.innerHTML = `<span style="color:var(--red);">Error: ${esc(evt.error)}</span>`;
+            }
+          }
+        }
+        if (!replyText) bodyEl.textContent = "Completed.";
       } catch (err) {
-        pendingDiv.innerHTML = `<span style="color:var(--red);">Error: ${esc(err.message)}</span>`;
+        bodyEl.innerHTML = `<span style="color:var(--red);">Error: ${esc(err.message)}</span>`;
       } finally {
         $("chat-send-btn").disabled = false;
         box.scrollTop = box.scrollHeight;
@@ -1539,7 +1178,6 @@
       input.value = "";
       sendChat(msg);
     });
-
     document.querySelectorAll(".preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => sendChat(btn.dataset.prompt));
     });
@@ -1547,7 +1185,6 @@
     $("run-eval-btn").addEventListener("click", runEvaluation);
     $("reset-queue-btn").addEventListener("click", loadCorridorAndEvaluate);
 
-    // Boot
     loadCorridorAndEvaluate();
   </script>
 </body>
