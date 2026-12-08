@@ -45,6 +45,7 @@ _ENTERPRISE_NAME_PATTERNS = re.compile(
     re.IGNORECASE,
 )
 _ENTERPRISE_NAICS4 = {"5182", "3361", "3342", "5112", "3254"}
+MAX_SINGLE_GRANT_USD: float = 25000.0
 
 DATA_PROVENANCE_NOTE = (
     "Data provenance: Businesses (SF Registered Business Locations, PDDL), "
@@ -256,6 +257,7 @@ def search_corridor_businesses(
       SELECT
         business_id,
         COUNT(*) AS sba_loan_count,
+        COUNTIF(COALESCE(loan_status, '') != 'P I F' AND NOT COALESCE(charged_off, FALSE)) AS sba_active_loans,
         SUM(gross_approval) AS sba_total_approval_usd,
         LOGICAL_OR(charged_off) AS any_charged_off
       FROM `{PROJECT_ID}.{DATASET}.borrowed_from`
@@ -279,6 +281,7 @@ def search_corridor_businesses(
       bt.median_income AS tract_median_income,
       ROUND(bt.no_vehicle_rate * 100, 1) AS tract_no_vehicle_pct,
       COALESCE(l.sba_loan_count, 0) AS sba_loan_count,
+      COALESCE(l.sba_active_loans, 0) AS sba_active_loans,
       COALESCE(l.sba_total_approval_usd, 0.0) AS sba_total_approval_usd,
       COALESCE(l.any_charged_off, FALSE) AS sba_any_charged_off
     FROM `{PROJECT_ID}.{DATASET}.businesses` b
@@ -407,11 +410,26 @@ def trace_supply_cascade(
         return {"error": f"No business found with business_id='{business_id}' in {corridor_name}."}
     profile = prof_rows[0]
     profile["sba_loans"] = [dict(x) for x in (profile.get("sba_loans") or [])]
+    applicant_charged_off = any(bool(loan.get("charged_off")) for loan in profile["sba_loans"])
+    applicant_active_sba = sum(
+        1
+        for loan in profile["sba_loans"]
+        if str(loan.get("loan_status") or "").upper() != "P I F"
+        and not bool(loan.get("charged_off"))
+    )
+    profile["sba_active_loans"] = applicant_active_sba
+    profile["sba_any_charged_off"] = applicant_charged_off
+    profile["underwriting_risk_flag"] = (
+        "SOLVENCY / DEFAULT RISK ALERT: Business has one or more charged-off (defaulted) SBA loans. "
+        "Verify operational solvency and outstanding liabilities before grant disbursement."
+        if applicant_charged_off
+        else None
+    )
     leverage = _assess_grant_leverage(
         profile["name"], profile["naics4"], profile.get("legal_name") or ""
     )
     peers = int(profile["corridor_peers_in_naics4"] or 1)
-    irreplaceability = round(1.0 / math.sqrt(peers), 3)
+    irreplaceability = round(max(0.35, 1.0 / math.sqrt(peers)), 3)
 
     # 2. Deterministic multi-hop GQL traversal on a4i_econ.LocalEconomy.
     # For depth 2, enumerate bounded 1..2 hop paths and pick the strongest shortest path
@@ -465,6 +483,7 @@ def trace_supply_cascade(
       SELECT
         business_id,
         COUNT(*) AS sba_loan_count,
+        COUNTIF(COALESCE(loan_status, '') != 'P I F' AND NOT COALESCE(charged_off, FALSE)) AS sba_active_loans,
         SUM(gross_approval) AS sba_total_approval_usd,
         LOGICAL_OR(charged_off) AS sba_any_charged_off
       FROM `{PROJECT_ID}.{DATASET}.borrowed_from`
@@ -486,6 +505,7 @@ def trace_supply_cascade(
       ROUND(bt.poverty_rate * 100, 1) AS exposed_tract_poverty_pct,
       bt.median_income AS exposed_tract_median_income,
       COALESCE(l.sba_loan_count, 0) AS exposed_sba_loans,
+      COALESCE(l.sba_active_loans, 0) AS exposed_sba_active_loans,
       COALESCE(l.sba_total_approval_usd, 0.0) AS exposed_sba_approval_usd,
       COALESCE(l.sba_any_charged_off, FALSE) AS exposed_sba_charged_off
     FROM raw_paths rp
@@ -529,6 +549,7 @@ def trace_supply_cascade(
             "total_metres": r["total_metres"],
             "exposed_tract_poverty_pct": r["exposed_tract_poverty_pct"],
             "exposed_sba_loans": r["exposed_sba_loans"],
+            "exposed_sba_active_loans": r.get("exposed_sba_active_loans", r["exposed_sba_loans"]),
             "exposed_sba_approval_usd": r["exposed_sba_approval_usd"],
         }
 
@@ -624,6 +645,7 @@ def trace_supply_cascade(
                     "hops": r["hops"],
                     "path": " -> ".join(r["path_names"]),
                     "sba_loans": r["exposed_sba_loans"],
+                    "sba_active_loans": r.get("exposed_sba_active_loans", r["exposed_sba_loans"]),
                     "sba_total_approval_usd": r["exposed_sba_approval_usd"],
                     "sba_any_charged_off": r["exposed_sba_charged_off"],
                 }
@@ -917,6 +939,7 @@ def evaluate_applicant_queue(
       SELECT
         business_id,
         COUNT(*) AS sba_loan_count,
+        COUNTIF(COALESCE(loan_status, '') != 'P I F' AND NOT COALESCE(charged_off, FALSE)) AS sba_active_loans,
         SUM(gross_approval) AS sba_total_approval_usd,
         LOGICAL_OR(charged_off) AS sba_any_charged_off
       FROM `{PROJECT_ID}.{DATASET}.borrowed_from`
@@ -982,6 +1005,7 @@ def evaluate_applicant_queue(
       ROUND(bt.assistance_rate * 100, 1) AS tract_assistance_pct,
       COALESCE(f.allocated_footfall_workers, 0.0) AS allocated_footfall_workers,
       COALESCE(l.sba_loan_count, 0) AS applicant_sba_loans,
+      COALESCE(l.sba_active_loans, 0) AS applicant_sba_active_loans,
       COALESCE(l.sba_total_approval_usd, 0.0) AS applicant_sba_usd,
       COALESCE(l.sba_any_charged_off, FALSE) AS applicant_sba_charged_off,
       COALESCE(u.direct_upstream_suppliers, 0) AS direct_upstream_suppliers,
@@ -992,6 +1016,7 @@ def evaluate_applicant_queue(
       rp.path_names,
       rp.multiplicative_exposure,
       COALESCE(dl.sba_loan_count, 0) AS exposed_sba_loans,
+      COALESCE(dl.sba_active_loans, 0) AS exposed_sba_active_loans,
       COALESCE(dl.sba_total_approval_usd, 0.0) AS exposed_sba_usd
     FROM `{PROJECT_ID}.{DATASET}.businesses` b
     JOIN peer_cnt p USING (naics4)
@@ -1059,14 +1084,17 @@ def evaluate_applicant_queue(
                 "address": r["address"],
                 "naics4": r["naics4"],
                 "corridor_peers_in_naics4": peers,
-                "irreplaceability_factor": round(1.0 / math.sqrt(peers), 3),
+                "irreplaceability_factor": round(max(0.35, 1.0 / math.sqrt(peers)), 3),
                 "tract_geo_id": r["tract_geo_id"],
                 "tract_poverty_pct": float(r["tract_poverty_pct"] or 0.0),
                 "tract_no_vehicle_pct": float(r["tract_no_vehicle_pct"] or 0.0),
                 "tract_median_income": float(r["tract_median_income"] or 0.0),
                 "allocated_footfall_workers": float(r["allocated_footfall_workers"] or 0.0),
                 "applicant_sba_loans": int(r["applicant_sba_loans"] or 0),
+                "applicant_sba_active_loans": int(r.get("applicant_sba_active_loans") if r.get("applicant_sba_active_loans") is not None else r.get("applicant_sba_loans", 0)),
                 "applicant_sba_usd": float(r["applicant_sba_usd"] or 0.0),
+                "applicant_sba_charged_off": bool(r.get("applicant_sba_charged_off") or False),
+                "underwriting_risk_flag": None,
                 "direct_upstream_suppliers": int(r.get("direct_upstream_suppliers") or 0),
                 "upstream_supply_exposure": round(float(r.get("upstream_supply_exposure") or 0.0), 4),
                 "eligibility_tier": lev["eligibility_tier"],
@@ -1082,6 +1110,7 @@ def evaluate_applicant_queue(
                 "unique_exposed_business_names": 0,
                 "total_multiplicative_exposure": 0.0,
                 "downstream_sba_exposed_count": 0,
+                "downstream_sba_active_count": 0,
                 "top_3_paths": [],
             }
             exposed_sets[bid] = set()
@@ -1103,11 +1132,15 @@ def evaluate_applicant_queue(
                 by_app[bid]["exposed_3hop"] += 1
             if int(r["exposed_sba_loans"] or 0) > 0:
                 by_app[bid]["downstream_sba_exposed_count"] += 1
+                exp_active = int(r.get("exposed_sba_active_loans") if r.get("exposed_sba_active_loans") is not None else r.get("exposed_sba_loans", 0))
+                if exp_active > 0:
+                    by_app[bid]["downstream_sba_active_count"] = by_app[bid].get("downstream_sba_active_count", 0) + 1
                 if eid not in clean_ids:
                     unapplied_sba_map[eid] = {
                         "business_id": eid,
                         "name": r["exposed_name"],
                         "sba_loans": int(r["exposed_sba_loans"]),
+                        "sba_active_loans": exp_active,
                         "sba_total_approval_usd": float(r["exposed_sba_usd"]),
                         "reached_from_applicant": r["name"],
                         "hops": hops,
@@ -1140,12 +1173,21 @@ def evaluate_applicant_queue(
             0.8,
             min(1.4, 1.0 + 0.5 * ((app["tract_poverty_pct"] - corridor_avg_pov) / corridor_avg_pov)),
         )
-        # Fragility signal: active SBA debt load or downstream SBA debt exposure
+        # Fragility signal: active performing SBA debt load or downstream active SBA debt exposure.
+        # Only active performing debt represents working capital fragility under debt service.
+        # Charged-off debt is a default indicator and triggers a risk flag rather than a fragility bonus.
+        has_active_sba = app["applicant_sba_active_loans"] > 0 and not app["applicant_sba_charged_off"]
+        has_downstream_active_sba = app.get("downstream_sba_active_count", 0) > 0
         sba_bonus = (
             1.0
-            + (0.15 if app["applicant_sba_loans"] > 0 else 0.0)
-            + (0.10 if app["downstream_sba_exposed_count"] > 0 else 0.0)
+            + (0.15 if has_active_sba else 0.0)
+            + (0.10 if has_downstream_active_sba else 0.0)
         )
+        if app["applicant_sba_charged_off"]:
+            app["underwriting_risk_flag"] = (
+                "SOLVENCY / DEFAULT RISK ALERT: Business has one or more charged-off (defaulted) SBA loans. "
+                "Verify operational solvency and outstanding liabilities before grant disbursement."
+            )
 
         # Multi-hop structural depth & upstream buyer-retention signal:
         # 1) Multi-hop depth bonus rewards suppliers that anchor 2-hop and 3-hop tiers
@@ -1231,36 +1273,43 @@ def evaluate_applicant_queue(
                     }
                 )
 
-    # Reserve an explicit $10,000 BEA-blindspot equity carve-out if high-need leaf retail exists
-    carveout_entry = None
+    # Reserve explicit BEA-blindspot equity carve-out(s) if high-need leaf retail exists
+    # Dedicates up to 20% of budget in $10,000 grant increments to high-need leaf retail
+    carveout_entries: list[dict[str, Any]] = []
     carveout_amt = 0.0
     if reserve_equity_carveout and leaf_applicants and budget >= 30000.0:
-        top_leaf = max(
+        max_leaf_slots = max(1, int(budget * 0.20 // 10000.0))
+        sorted_leaves = sorted(
             leaf_applicants,
             key=lambda x: (x["tract_poverty_pct"], x["tract_no_vehicle_pct"], x["allocated_footfall_workers"]),
+            reverse=True,
         )
-        carveout_amt = 10000.0
-        carveout_entry = {
-            "business_id": top_leaf["business_id"],
-            "name": top_leaf["name"],
-            "legal_name": top_leaf["legal_name"],
-            "address": top_leaf["address"],
-            "naics4": top_leaf["naics4"],
-            "allocation_track": "equity_carveout_bea_blindspot",
-            "recommended_grant_usd": carveout_amt,
-            "total_exposed_businesses": 0,
-            "newly_covered_downstream_businesses": 0,
-            "marginal_score_per_10k": 0.0,
-            "tract_poverty_pct": top_leaf["tract_poverty_pct"],
-            "tract_no_vehicle_pct": top_leaf["tract_no_vehicle_pct"],
-            "allocated_footfall_workers": top_leaf["allocated_footfall_workers"],
-            "rationale_summary": (
-                f"Dedicated BEA-blindspot equity carve-out: 0 modeled B2B supply edges is a "
-                f"mechanical BEA retail visibility artifact, not zero community value. Sits in a "
-                f"{top_leaf['tract_poverty_pct']}% poverty / {top_leaf['tract_no_vehicle_pct']}% "
-                f"no-vehicle tract serving {top_leaf['allocated_footfall_workers']} allocated weekday footfall workers."
-            ),
-        }
+        for leaf in sorted_leaves[:max_leaf_slots]:
+            leaf_grant = 10000.0
+            carveout_amt += leaf_grant
+            carveout_entries.append(
+                {
+                    "business_id": leaf["business_id"],
+                    "name": leaf["name"],
+                    "legal_name": leaf["legal_name"],
+                    "address": leaf["address"],
+                    "naics4": leaf["naics4"],
+                    "allocation_track": "equity_carveout_bea_blindspot",
+                    "recommended_grant_usd": leaf_grant,
+                    "total_exposed_businesses": 0,
+                    "newly_covered_downstream_businesses": 0,
+                    "marginal_score_per_10k": 0.0,
+                    "tract_poverty_pct": leaf["tract_poverty_pct"],
+                    "tract_no_vehicle_pct": leaf["tract_no_vehicle_pct"],
+                    "allocated_footfall_workers": leaf["allocated_footfall_workers"],
+                    "rationale_summary": (
+                        f"Dedicated BEA-blindspot equity carve-out: 0 modeled B2B supply edges is a "
+                        f"mechanical BEA retail visibility artifact, not zero community value. Sits in a "
+                        f"{leaf['tract_poverty_pct']}% poverty / {leaf['tract_no_vehicle_pct']}% "
+                        f"no-vehicle tract serving {leaf['allocated_footfall_workers']} allocated weekday footfall workers."
+                    ),
+                }
+            )
 
     # Strict overlap-aware greedy allocation across cascade budget
     cascade_budget = budget - carveout_amt
@@ -1328,7 +1377,12 @@ def evaluate_applicant_queue(
             (len(cand_set & fs) / max(len(cand_set | fs), 1) for fs in funded_sets),
             default=0.0,
         )
-        if max_jacc >= 0.60 and best_new_exposed <= 3:
+        has_better_alternative = any(
+            len(exposed_sets[c["business_id"]] - already_protected) > best_new_exposed
+            for c in candidates_pool
+            if c["business_id"] != bid
+        )
+        if max_jacc >= 0.60 and best_new_exposed <= 3 and has_better_alternative:
             skipped_high_overlap.append(
                 {
                     "business_id": bid,
@@ -1349,13 +1403,11 @@ def evaluate_applicant_queue(
             continue
 
         tier_idx = len(portfolio)
-        grant_amt = min(
-            grant_tiers[tier_idx] if tier_idx < len(grant_tiers) else remaining_budget,
-            remaining_budget,
-        )
+        base_tier = grant_tiers[tier_idx] if tier_idx < len(grant_tiers) else remaining_budget
+        grant_amt = min(base_tier, remaining_budget, MAX_SINGLE_GRANT_USD)
         # Avoid leaving dust (<$8,000) unallocated when no more eligible candidates remain
         if len(candidates_pool) == 1 or len(portfolio) == 2 or (0 < remaining_budget - grant_amt < 8000.0):
-            grant_amt = remaining_budget
+            grant_amt = min(remaining_budget, MAX_SINGLE_GRANT_USD)
 
         portfolio.append(
             {
@@ -1390,15 +1442,54 @@ def evaluate_applicant_queue(
         remaining_budget -= grant_amt
         candidates_pool.remove(best_cand)
 
-    # If cascade budget still has leftover funds, top up the first grantee cleanly
+    # Distribute residual cascade budget up to MAX_SINGLE_GRANT_USD across existing cascade grantees
     if remaining_budget > 0 and portfolio:
-        portfolio[0]["recommended_grant_usd"] = round(
-            portfolio[0]["recommended_grant_usd"] + remaining_budget, 2
-        )
-        remaining_budget = 0.0
+        for item in portfolio:
+            if item.get("allocation_track") == "supply_cascade_protection":
+                headroom = MAX_SINGLE_GRANT_USD - item["recommended_grant_usd"]
+                if headroom > 0:
+                    add_amt = min(remaining_budget, headroom)
+                    item["recommended_grant_usd"] = round(item["recommended_grant_usd"] + add_amt, 2)
+                    remaining_budget = round(remaining_budget - add_amt, 2)
+                    if remaining_budget <= 0:
+                        break
 
-    if carveout_entry is not None:
-        portfolio.append(carveout_entry)
+    # If residual funds remain (>= $5,000) and eligible runner-up candidates exist, award a micro-grant
+    if portfolio and remaining_budget >= 5000.0 and candidates_pool:
+        runner_up = candidates_pool[0]
+        award_amt = min(remaining_budget, MAX_SINGLE_GRANT_USD)
+        new_cov = len(exposed_sets[runner_up["business_id"]] - already_protected)
+        portfolio.append(
+            {
+                "business_id": runner_up["business_id"],
+                "name": runner_up["name"],
+                "legal_name": runner_up["legal_name"],
+                "address": runner_up["address"],
+                "naics4": runner_up["naics4"],
+                "allocation_track": "supply_cascade_protection",
+                "recommended_grant_usd": round(award_amt, 2),
+                "total_exposed_businesses": runner_up["total_exposed_businesses"],
+                "unique_exposed_business_names": runner_up["unique_exposed_business_names"],
+                "newly_covered_downstream_businesses": new_cov,
+                "max_cascade_hops": runner_up["max_cascade_hops"],
+                "multihop_reach_count": runner_up["multihop_reach_count"],
+                "direct_upstream_suppliers": runner_up["direct_upstream_suppliers"],
+                "hop_depth_multiplier": runner_up["hop_depth_multiplier"],
+                "marginal_score_per_10k": round(runner_up["expected_cascade_protected_per_10k"], 4),
+                "tract_poverty_pct": runner_up["tract_poverty_pct"],
+                "rationale_summary": (
+                    f"Secondary micro-grant from residual cascade budget: protects "
+                    f"{new_cov} newly covered downstream businesses "
+                    f"({runner_up['total_exposed_businesses']} total registrations across {runner_up['max_cascade_hops']} hops)."
+                ),
+            }
+        )
+        already_protected |= exposed_sets[runner_up["business_id"]]
+        remaining_budget = round(remaining_budget - award_amt, 2)
+        candidates_pool.remove(runner_up)
+
+    for c_entry in carveout_entries:
+        portfolio.append(c_entry)
 
     funded_ids = {p["business_id"] for p in portfolio}
     unfunded_independent_runners_up = [
@@ -1450,9 +1541,9 @@ def evaluate_applicant_queue(
             f"NAICS {top_leaf['naics4']}, in a tract with {top_leaf['tract_poverty_pct']}% poverty "
             f"and {top_leaf['tract_no_vehicle_pct']}% no-vehicle households). "
             + (
-                f"Included an explicit ${carveout_amt:,.0f} equity carve-out inside `recommended_portfolio` "
-                "so BEA B2B visibility bias does not starve neighborhood essential retail."
-                if carveout_entry
+                f"Included {len(carveout_entries)} explicit ${carveout_amt:,.0f} total equity carve-out "
+                "inside `recommended_portfolio` so BEA B2B visibility bias does not starve neighborhood essential retail."
+                if carveout_entries
                 else "Consider allocating an explicit $8k-$10k essential-retail carve-out."
             )
         )
