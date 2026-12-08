@@ -50,7 +50,7 @@ loan_summary AS (
     COUNT(*) AS sba_loan_count,
     SUM(gross_approval) AS sba_total_approval,
     LOGICAL_OR(charged_off) AS any_charged_off
-  FROM `qwiklabs-gcp-00-e1b96ca01f80.a4i_econ.borrowed_from`
+  FROM a4i_econ.borrowed_from
   GROUP BY business_id
 )
 SELECT
@@ -62,7 +62,7 @@ SELECT
   COALESCE(ls.sba_total_approval, 0) AS exposed_sba_approval_usd,
   COALESCE(ls.any_charged_off, FALSE) AS exposed_sba_charged_off
 FROM raw_paths rp
-LEFT JOIN `qwiklabs-gcp-00-e1b96ca01f80.a4i_econ.business_tracts_live` bt
+LEFT JOIN a4i_econ.business_tracts_live bt
   ON rp.exposed_id = bt.business_id
 LEFT JOIN loan_summary ls
   ON rp.exposed_id = ls.business_id

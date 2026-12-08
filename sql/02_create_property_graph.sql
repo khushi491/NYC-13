@@ -33,7 +33,7 @@ CREATE OR REPLACE PROPERTY GRAPH a4i_econ.LocalEconomy
       LABEL DrawsFootfall PROPERTIES (edge_id, worker_share, metres)
   );
 
-CREATE OR REPLACE VIEW `qwiklabs-gcp-00-e1b96ca01f80.a4i_econ.business_tracts_live`
+CREATE OR REPLACE VIEW a4i_econ.business_tracts_live
 OPTIONS (
   description = "Live spatial join of whichever SF corridor is currently loaded in a4i_econ.businesses to San Francisco County (06075) 2010 Census Tracts + ACS 2019 5-year estimates."
 ) AS
@@ -45,7 +45,7 @@ SELECT
   SAFE_DIVIDE(SAFE_CAST(a.poverty AS FLOAT64), SAFE_CAST(a.pop_determined_poverty_status AS FLOAT64)) AS poverty_rate,
   SAFE_DIVIDE(SAFE_CAST(a.no_cars AS FLOAT64), SAFE_CAST(a.households AS FLOAT64)) AS no_vehicle_rate,
   SAFE_DIVIDE(SAFE_CAST(a.households_public_asst_or_food_stamps AS FLOAT64), SAFE_CAST(a.households AS FLOAT64)) AS assistance_rate
-FROM `qwiklabs-gcp-00-e1b96ca01f80.a4i_econ.businesses` b
+FROM a4i_econ.businesses b
 JOIN `bigquery-public-data.geo_census_tracts.us_census_tracts_national` t
   ON t.state_fips_code = '06'
   AND t.county_fips_code = '075'
