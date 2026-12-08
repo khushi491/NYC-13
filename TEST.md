@@ -17,12 +17,13 @@ The test suite is located at [`agent/validate_agent.py`](agent/validate_agent.py
 | `TestSearchCorridorBusinesses` | Query parameterization, limit clamping (`[1, 30]`), and grant leverage classification | 1 |
 | `TestTraceSupplyCascade` | Deterministic depth-2 vs. depth-3 `ANY SHORTEST` GQL queries, downstream duplicate registration deduplication, sole-supplier caveats, SBA loan surfacing, and leaf-node warnings | 3 |
 | `TestTraceAnchorFootfallCascade` | Two-direction GQL traversal (`DrawsFootfall` forward → `<-[:Supplies]-` backward), query clamping, and independent-first upstream supplier ranking | 1 |
-| `TestEvaluateApplicantQueue` | Full 100% budget allocation, anti-hub exclusion, pairwise Jaccard cascade overlap warnings, high-overlap skipping, $10k BEA-blindspot equity carve-out, proof that footfall does not alter B2B supply-cascade scores, and counterfactual sensitivity | 4 |
+| `TestEvaluateApplicantQueue` | Full 100% budget allocation, anti-hub exclusion, pairwise Jaccard cascade overlap warnings, high-overlap skipping, $10k BEA-blindspot equity carve-out, zero new exposure skipping, proof that footfall does not alter B2B supply-cascade scores, and counterfactual sensitivity | 5 |
 | `TestRunCorridorEquityAudit` | 3-cohort comparison, 100%-summing industry composition across 6 sectors, and BEA retail structural bias quantification | 1 |
-| `TestGetSampleApplicantQueue` | Dynamic 10-applicant balanced queue selection across 5 archetypes while keeping a 3rd SBA borrower unapplied | 1 |
+| `TestGetSampleApplicantQueue` | Dynamic 10-applicant balanced queue selection across 5 archetypes, legal_name entity deduplication, while keeping a 3rd SBA borrower unapplied | 2 |
+| `TestServerEndpoints` | FastAPI Grant Officer UI server endpoints (`/`, `/api/health`, `/api/corridor`, `/api/search`, `/api/evaluate`, `/api/chat`), static HTML delivery, and error handling | 6 |
 | `TestAdkRunnerEndToEnd` | Multi-turn ADK `Runner` + `InMemorySessionService` execution with a scripted LLM driving real tool calling to generate a complete 7-section Grant Memo | 1 |
 | `TestLiveCloudValidation` *(Optional with `--live`)* | Live execution of all 6 tools, BigQuery datasets, and ADC OAuth2 token refresh | 1 |
-| **Total** | | **28 tests** |
+| **Total** | | **37 tests** (36 offline + 1 live) |
 
 ---
 
@@ -106,11 +107,18 @@ test_footfall_does_not_affect_supply_cascade_score (__main__.TestEvaluateApplica
 test_full_budget_allocation_overlap_skip_antihub_and_carveout (__main__.TestEvaluateApplicantQueue...) ... ok
 test_no_carveout_and_budget_lift_clamping (__main__.TestEvaluateApplicantQueue...) ... ok
 test_equity_audit_cohorts_and_structural_bias_verdict (__main__.TestRunCorridorEquityAudit...) ... ok
+test_sample_queue_deduplicates_same_legal_name (__main__.TestGetSampleApplicantQueue...) ... ok
 test_sample_queue_selects_10_diverse_applicants (__main__.TestGetSampleApplicantQueue...) ... ok
+test_server_chat_endpoint (__main__.TestServerEndpoints...) ... ok
+test_server_corridor_queue (__main__.TestServerEndpoints...) ... ok
+test_server_evaluate_endpoint_success_and_error (__main__.TestServerEndpoints...) ... ok
+test_server_health_metadata (__main__.TestServerEndpoints...) ... ok
+test_server_index_serves_html (__main__.TestServerEndpoints...) ... ok
+test_server_search_endpoint (__main__.TestServerEndpoints...) ... ok
 test_runner_executes_tools_and_returns_7_section_memo (__main__.TestAdkRunnerEndToEnd...) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 0.070s
+Ran 36 tests in 0.060s
 
 OK
 ```
