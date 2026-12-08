@@ -6,6 +6,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main_street_advisor ./main_street_advisor
+COPY static ./static
+COPY server.py ./server.py
 
 ENV PORT=8080
 ENV GOOGLE_GENAI_USE_VERTEXAI=TRUE
@@ -16,4 +18,4 @@ ENV ENABLE_BIGQUERY_MCP=true
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "adk web --host 0.0.0.0 --port ${PORT} --no-reload --no_use_local_storage ."]
+CMD ["sh", "-c", "uvicorn server:app --host 0.0.0.0 --port ${PORT}"]
