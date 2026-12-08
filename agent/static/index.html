@@ -807,7 +807,7 @@
             <td>${esc(p.address)}</td>
             <td class="mono">${esc(p.naics4)}</td>
             <td>${trackBadge}</td>
-            <td class="num mono">${isCarveout ? "Leaf (0 B2B)" : `${p.newly_covered_downstream_businesses} new / ${p.total_exposed_businesses} tot`}</td>
+            <td class="num mono">${isCarveout ? "Leaf (0 B2B)" : `${p.newly_covered_downstream_businesses} new / ${p.total_exposed_businesses} tot<div style="font-size:0.7rem; color:var(--muted);">${p.multihop_reach_count ?? 0} at 2+ hops · ${p.direct_upstream_suppliers ?? 0} upstream (${p.hop_depth_multiplier ?? 1}×)</div>`}</td>
             <td class="num mono">${p.tract_poverty_pct}%</td>
             <td class="num mono"><strong>${fmtUSD(p.recommended_grant_usd)}</strong> <span style="color:var(--muted); font-size:0.74rem;">(${Math.round(100 * p.recommended_grant_usd / totalAmt)}%)</span></td>
           </tr>`;
@@ -864,7 +864,7 @@
                 <span class="mono" style="font-size:0.73rem; color:var(--muted);">NAICS ${esc(r.naics4)}</span>
               </div>
               <div class="mono" style="font-size:0.73rem; color:var(--muted); margin-top:0.15rem;">
-                ${r.is_leaf_node ? "Leaf retail (0 B2B edges)" : `${r.newly_covered_if_added} new (${r.total_exposed_businesses} tot) · score ${r.expected_cascade_protected_per_10k}`}
+                ${r.is_leaf_node ? "Leaf retail (0 B2B edges)" : `${r.newly_covered_if_added} new (${r.total_exposed_businesses} tot, ${r.multihop_reach_count ?? 0} at 2+ hops, ${r.direct_upstream_suppliers ?? 0} upstream) · score ${r.expected_cascade_protected_per_10k}`}
                 ${r.applicant_sba_usd > 0 ? ` · SBA ${fmtUSD(r.applicant_sba_usd)}` : ""}
               </div>
             </div>`).join("") || `<div style="font-size:0.81rem; color:var(--muted);">No unfunded independent runner-ups.</div>`}

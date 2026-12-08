@@ -1434,7 +1434,7 @@ class TestServerEndpoints(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
         self.assertEqual(data["status"], "ok")
-        self.assertEqual(data["model"], "gemini-4-neon")
+        self.assertEqual(data["model"], agent_module.MODEL_NAME)
         self.assertIn("vertex_location", data)
         self.assertIn("project_id", data)
         self.assertIn("dataset", data)
@@ -1449,7 +1449,7 @@ class TestServerEndpoints(unittest.TestCase):
             resp = self.client.get("/api/corridor")
             self.assertEqual(resp.status_code, 200)
             data = resp.json()
-            self.assertEqual(data["model"], "gemini-4-neon")
+            self.assertEqual(data["model"], agent_module.MODEL_NAME)
             self.assertEqual(data["queue"]["corridor"], "Central Market, San Francisco")
 
     def test_server_search_endpoint(self) -> None:
@@ -1477,7 +1477,7 @@ class TestServerEndpoints(unittest.TestCase):
             )
             self.assertEqual(resp.status_code, 200)
             data = resp.json()
-            self.assertEqual(data["model"], "gemini-4-neon")
+            self.assertEqual(data["model"], agent_module.MODEL_NAME)
             self.assertIn("A1", data["traces"])
 
         # Error case: evaluate returns error dict -> HTTP 400

@@ -63,15 +63,23 @@ def _client() -> bigquery.Client:
     return _BQ_CLIENT
 
 
+def clear_meta_cache() -> None:
+    """Clear in-memory metadata cache (useful for testing and corridor switches)."""
+    _META_CACHE.clear()
+
+
 def _norm_biz_name(name: str) -> str:
     return re.sub(r"[^a-z0-9 ]", "", (name or "").lower()).strip()
 
 
 def _active_corridor_meta() -> dict[str, Any]:
     """Read the currently loaded corridor name, business count, and baseline poverty rate."""
-    cached = _META_CACHE.get("corridor_meta")
-    if cached and (time.monotonic() - cached[0]) < _CACHE_TTL_SEC:
-        return cached[1]
+    cli = _client()
+    is_live = isinstance(cli, bigquery.Client)
+    if is_live:
+        cached = _META_CACHE.get("corridor_meta")
+        if cached and (time.monotonic() - cached[0]) < _CACHE_TTL_SEC:
+            return cached[1]
     sql = f"""
     SELECT
       ANY_VALUE(b.corridor) AS corridor,
@@ -80,7 +88,7 @@ def _active_corridor_meta() -> dict[str, Any]:
     FROM `{PROJECT_ID}.{DATASET}.businesses` b
     LEFT JOIN `{PROJECT_ID}.{DATASET}.business_tracts_live` bt USING (business_id)
     """
-    rows = [dict(r) for r in _client().query(sql).result()]
+    rows = [dict(r) for r in cli.query(sql).result()]
     if not rows:
         res = {"corridor": "San Francisco Corridor", "total_businesses": 0, "avg_poverty_pct": 15.0}
     else:
@@ -90,15 +98,19 @@ def _active_corridor_meta() -> dict[str, Any]:
             "total_businesses": int(r.get("total_businesses") or 0),
             "avg_poverty_pct": float(r.get("avg_poverty_pct") or 15.0),
         }
-    _META_CACHE["corridor_meta"] = (time.monotonic(), res)
+    if is_live:
+        _META_CACHE["corridor_meta"] = (time.monotonic(), res)
     return res
 
 
 def _corridor_duplicate_summary() -> dict[str, Any]:
     """Detect duplicate business registrations (same name OR same legal_name+address, Notebook §11)."""
-    cached = _META_CACHE.get("dup_summary")
-    if cached and (time.monotonic() - cached[0]) < _CACHE_TTL_SEC:
-        return cached[1]
+    cli = _client()
+    is_live = isinstance(cli, bigquery.Client)
+    if is_live:
+        cached = _META_CACHE.get("dup_summary")
+        if cached and (time.monotonic() - cached[0]) < _CACHE_TTL_SEC:
+            return cached[1]
     sql = f"""
     WITH by_name AS (
       SELECT
@@ -131,8 +143,8 @@ def _corridor_duplicate_summary() -> dict[str, Any]:
     ORDER BY registration_count DESC, sample_name ASC
     """
     rows = [dict(r) for r in _client().query(sql).result()]
-    name_rows = [r for r in rows if r["match_type"] == "same_name"]
-    legal_rows = [r for r in rows if r["match_type"] == "same_legal_and_address"]
+    name_rows = [r for r in rows if r.get("match_type", "same_name") == "same_name"]
+    legal_rows = [r for r in rows if r.get("match_type") == "same_legal_and_address"]
     extra_rows = sum(int(r["registration_count"]) - 1 for r in name_rows)
     legal_extra = sum(int(r["registration_count"]) - 1 for r in legal_rows)
     seen_ex: set[str] = set()
@@ -160,7 +172,8 @@ def _corridor_duplicate_summary() -> dict[str, Any]:
             else "Registry hygiene: 0 duplicate normalized business names or same-address entities detected."
         ),
     }
-    _META_CACHE["dup_summary"] = (time.monotonic(), res)
+    if is_live:
+        _META_CACHE["dup_summary"] = (time.monotonic(), res)
     return res
 
 
@@ -914,6 +927,15 @@ def evaluate_applicant_queue(
       FROM `{PROJECT_ID}.{DATASET}.draws_footfall_from`
       GROUP BY business_id
     ),
+    upstream AS (
+      SELECT
+        buyer_id AS business_id,
+        COUNT(DISTINCT supplier_id) AS direct_upstream_suppliers,
+        ROUND(SUM(intensity), 4) AS upstream_supply_exposure
+      FROM `{PROJECT_ID}.{DATASET}.supplies`
+      WHERE supplier_id != buyer_id
+      GROUP BY buyer_id
+    ),
     all_paths AS (
       SELECT
         seed_id,
@@ -962,6 +984,8 @@ def evaluate_applicant_queue(
       COALESCE(l.sba_loan_count, 0) AS applicant_sba_loans,
       COALESCE(l.sba_total_approval_usd, 0.0) AS applicant_sba_usd,
       COALESCE(l.sba_any_charged_off, FALSE) AS applicant_sba_charged_off,
+      COALESCE(u.direct_upstream_suppliers, 0) AS direct_upstream_suppliers,
+      COALESCE(u.upstream_supply_exposure, 0.0) AS upstream_supply_exposure,
       rp.exposed_id,
       rp.exposed_name,
       rp.hops,
@@ -974,6 +998,7 @@ def evaluate_applicant_queue(
     LEFT JOIN `{PROJECT_ID}.{DATASET}.business_tracts_live` bt USING (business_id)
     LEFT JOIN footfall f USING (business_id)
     LEFT JOIN loans l USING (business_id)
+    LEFT JOIN upstream u USING (business_id)
     LEFT JOIN raw_paths rp ON b.business_id = rp.seed_id
     LEFT JOIN loans dl ON rp.exposed_id = dl.business_id
     WHERE b.business_id IN UNNEST(@bids)
@@ -1042,12 +1067,17 @@ def evaluate_applicant_queue(
                 "allocated_footfall_workers": float(r["allocated_footfall_workers"] or 0.0),
                 "applicant_sba_loans": int(r["applicant_sba_loans"] or 0),
                 "applicant_sba_usd": float(r["applicant_sba_usd"] or 0.0),
+                "direct_upstream_suppliers": int(r.get("direct_upstream_suppliers") or 0),
+                "upstream_supply_exposure": round(float(r.get("upstream_supply_exposure") or 0.0), 4),
                 "eligibility_tier": lev["eligibility_tier"],
                 "grant_leverage_multiplier": lev["grant_leverage_multiplier"],
                 "leverage_note": lev["flag"],
                 "exposed_1hop": 0,
                 "exposed_2hop": 0,
                 "exposed_3hop": 0,
+                "max_cascade_hops": 0,
+                "multihop_reach_count": 0,
+                "hop_depth_multiplier": 1.0,
                 "total_exposed_businesses": 0,
                 "unique_exposed_business_names": 0,
                 "total_multiplicative_exposure": 0.0,
@@ -1117,6 +1147,25 @@ def evaluate_applicant_queue(
             + (0.10 if app["downstream_sba_exposed_count"] > 0 else 0.0)
         )
 
+        # Multi-hop structural depth & upstream buyer-retention signal:
+        # 1) Multi-hop depth bonus rewards suppliers that anchor 2-hop and 3-hop tiers
+        #    (compensating for multiplicative edge-weight attenuation across hops).
+        # 2) Upstream supplier bonus rewards businesses whose survival preserves a buyer
+        #    for upstream corridor suppliers (<-[:Supplies]-).
+        multihop_cnt = app["exposed_2hop"] + app["exposed_3hop"]
+        max_hops_reached = (
+            3
+            if app["exposed_3hop"] > 0
+            else (2 if app["exposed_2hop"] > 0 else (1 if app["exposed_1hop"] > 0 else 0))
+        )
+        depth_bonus = min(0.25, 0.06 * math.log1p(app["exposed_2hop"] + 1.5 * app["exposed_3hop"]))
+        upstream_bonus = min(0.15, 0.03 * app["direct_upstream_suppliers"])
+        hop_depth_mult = round(1.0 + depth_bonus + upstream_bonus, 3)
+
+        app["max_cascade_hops"] = max_hops_reached
+        app["multihop_reach_count"] = multihop_cnt
+        app["hop_depth_multiplier"] = hop_depth_mult
+
         # Standalone cascade value protected per $10k grant under base survival lift
         # Note: allocated_footfall_workers is NOT in this B2B supply formula; it is used
         # separately for leaf-retail equity triage and anchor-closure risk!
@@ -1126,6 +1175,7 @@ def evaluate_applicant_queue(
             * app["irreplaceability_factor"]
             * need_mult
             * sba_bonus
+            * hop_depth_mult
             * effective_lift_10k
         )
         app["need_multiplier"] = round(need_mult, 3)
@@ -1258,6 +1308,7 @@ def evaluate_applicant_queue(
                 * cand["irreplaceability_factor"]
                 * cand["need_multiplier"]
                 * cand["sba_fragility_multiplier"]
+                * cand["hop_depth_multiplier"]
                 * cand["assumed_survival_lift_per_10k"]
             )
             if marginal_score > best_marginal_score:
@@ -1318,12 +1369,18 @@ def evaluate_applicant_queue(
                 "total_exposed_businesses": best_cand["total_exposed_businesses"],
                 "unique_exposed_business_names": best_cand["unique_exposed_business_names"],
                 "newly_covered_downstream_businesses": best_new_exposed,
+                "max_cascade_hops": best_cand["max_cascade_hops"],
+                "multihop_reach_count": best_cand["multihop_reach_count"],
+                "direct_upstream_suppliers": best_cand["direct_upstream_suppliers"],
+                "hop_depth_multiplier": best_cand["hop_depth_multiplier"],
                 "marginal_score_per_10k": round(best_marginal_score, 4),
                 "tract_poverty_pct": best_cand["tract_poverty_pct"],
                 "rationale_summary": (
                     f"Protects {best_new_exposed} newly covered downstream businesses "
                     f"({best_cand['total_exposed_businesses']} total registrations / "
-                    f"{best_cand['unique_exposed_business_names']} unique names within {hops_bound} hops; "
+                    f"{best_cand['unique_exposed_business_names']} unique names across up to "
+                    f"{best_cand['max_cascade_hops']} hops, {best_cand['multihop_reach_count']} at 2+ hops; "
+                    f"preserves buyer for {best_cand['direct_upstream_suppliers']} upstream corridor supplier(s); "
                     f"corridor NAICS4 peers: {best_cand['corridor_peers_in_naics4']})."
                 ),
             }
@@ -1353,6 +1410,9 @@ def evaluate_applicant_queue(
             "naics4": a["naics4"],
             "total_exposed_businesses": a["total_exposed_businesses"],
             "newly_covered_if_added": len(exposed_sets[a["business_id"]] - already_protected),
+            "multihop_reach_count": a["multihop_reach_count"],
+            "direct_upstream_suppliers": a["direct_upstream_suppliers"],
+            "hop_depth_multiplier": a["hop_depth_multiplier"],
             "expected_cascade_protected_per_10k": a["expected_cascade_protected_per_10k"],
             "applicant_sba_usd": a["applicant_sba_usd"],
             "tract_poverty_pct": a["tract_poverty_pct"],
@@ -1407,7 +1467,8 @@ def evaluate_applicant_queue(
         "traversal_depth_hops": hops_bound,
         "scoring_note": (
             "Supply-cascade scores combine deterministic 1..2 hop multiplicative exposure, NAICS4 "
-            "peer irreplaceability, ACS tract need, SBA fragility, and grant-leverage multiplier. "
+            "peer irreplaceability, ACS tract need, SBA fragility, multi-hop structural depth & "
+            "upstream buyer-retention multiplier (`hop_depth_multiplier`), and grant-leverage multiplier. "
             "`allocated_footfall_workers` is NOT used in the supply-cascade formula; it is used "
             "only to triage BEA-invisible leaf retail carve-outs and anchor-closure exposure."
         ),
