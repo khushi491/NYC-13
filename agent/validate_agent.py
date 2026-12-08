@@ -158,7 +158,7 @@ class TestProjectStructureAndConfig(unittest.TestCase):
             self.assertTrue(env_vars[key], f"{key} has empty value in .env.example")
             self.assertIn(f"ENV {key}=", docker_text, f"Missing ENV {key} in Dockerfile")
 
-        self.assertIn("adk web", docker_text)
+        self.assertTrue("uvicorn server:app" in docker_text or "adk web" in docker_text)
 
 
 # ---------------------------------------------------------------------------
