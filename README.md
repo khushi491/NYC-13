@@ -1,5 +1,19 @@
+# 🏆 Main Street Relief Grant Advisor — NYC Agents for Impact Google Hackathon Winner
+
+> **Award:** Winner — **Google Agents for Impact Hackathon (NYC)** · Challenge 3: Community Economic Resilience & Micro-Grants  
 > **Team Solution & Live Deployment:** See [**SOLUTION.md**](SOLUTION.md) for how we tackled Challenge 3 (architecture, tech stack, and live **Mission Street** results), and [**agent/README.md**](agent/README.md) for the step-by-step Cloud Run deployment guide.  
 > **Live Grant Officer Web UI:** https://main-street-relief-advisor-510970773296.us-central1.run.app
+
+### Team & Contributors (`NYC-13`)
+- **Pedro Velazquez** ([@pedrov718](https://github.com/pedrov718))
+- **Khushi** ([@khushi491](https://github.com/khushi491))
+- **Abhijit Pai**
+- **[@elanatcomcast-commits](https://github.com/elanatcomcast-commits)**
+- **Osagie Igbinosa** ([@oigbinosa](https://github.com/oigbinosa))
+- **Siming Deng** ([@siming-deng](https://github.com/siming-deng))
+- **Daniel Chen** ([@dchen024](https://github.com/dchen024))
+
+---
 
 # Challenge 3—Community Economic Resilience & Micro-Grants
 
